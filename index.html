@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全球资源速递 · Global Resource Express</title>
+  <style>
+    :root { color-scheme: light; }
+    body { max-width: 860px; margin: 3rem auto; padding: 0 1.25rem; font: 16px/1.7 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; color: #1f2937; background: #fff; }
+    h1 { font-size: 1.8rem; margin-bottom: .25rem; }
+    .sub { color: #64748b; margin-top: 0; }
+    ul { padding-left: 1.25rem; }
+    a { color: #1d4ed8; }
+    code { background: #f1f5f9; padding: .1rem .35rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>全球资源速递</h1>
+  <p class="sub">每日领域动态雷达 + 9 类可核验资源清单 · last30days × global-resource-discovery-wd</p>
+  <p>每日存档位于 <code>digests/</code>，文件名格式为 <code>全球资源速递-YYYY-MM-DD.html</code>。</p>
+  <ul id="archive"></ul>
+  <script>
+    fetch('digests/index.json').then(r => r.ok ? r.json() : []).then(items => {
+      const ul = document.getElementById('archive');
+      ul.innerHTML = items.map(i => `<li><a href="${i.url}">${i.date} · 全球资源速递</a></li>`).join('') || '<li>归档待首次发布后生成。</li>';
+    }).catch(() => {
+      document.getElementById('archive').innerHTML = '<li>归档待首次发布后生成。</li>';
+    });
+  </script>
+</body>
+</html>
