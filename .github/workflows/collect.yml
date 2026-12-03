@@ -85,13 +85,15 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+        # 与 deploy.yml 保持一致：v5 内部换成 upload-artifact@v7，
+        # deploy-pages 查不到它产出的 artifact，实测部署失败。留在 v3。
+        uses: actions/upload-pages-artifact@v3
         with:
           path: .
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
 
       - name: Summary
         run: |

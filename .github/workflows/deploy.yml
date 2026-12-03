@@ -36,10 +36,13 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+        # 不要升到 v5：v5 内部改用 upload-artifact@v7，产出的 artifact
+        # deploy-pages v5 查不到（"Found 0 artifact(s)"），实测部署直接失败。
+        # v3 + deploy-pages@v4 是官方长期验证过的组合。
+        uses: actions/upload-pages-artifact@v3
         with:
           path: .
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
