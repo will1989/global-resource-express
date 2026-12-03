@@ -1,0 +1,28 @@
+{
+  "name": "global-resource-express",
+  "version": "1.1.0",
+  "private": true,
+  "description": "全球资源速递 · 把「每日领域动态雷达 + 9 类可核验资源清单」的规则做成可交互站点的零依赖 Node 应用",
+  "keywords": [
+    "resource-discovery",
+    "github-trending",
+    "agent-cases",
+    "dashboard",
+    "zero-dependency"
+  ],
+  "license": "MIT",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "doctor": "node tools/doctor.js",
+    "reset": "node tools/reset.js",
+    "collect": "node tools/collect-static.js",
+    "collect:trending": "node tools/collect-static.js --only=trending"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

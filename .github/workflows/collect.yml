@@ -1,0 +1,99 @@
+name: Collect live data
+
+# 方案 A：定时把实时榜单采集下来，落成 data/live.json 提交回仓库，
+# 然后直接部署 Pages。这样静态站点也能展示「真榜」而不只是历史快照。
+#
+# 为什么部署要写在同一个 workflow 里：
+#   用 GITHUB_TOKEN 推送产生的 push 事件**不会**再触发其他 workflow
+#   （GitHub 的防递归机制），所以不能指望 deploy.yml 被这次提交唤醒。
+#
+# 想改采集时间：改下面的 cron（UTC 时间，北京时间 = UTC+8）。
+
+on:
+  schedule:
+    # 北京时间 08:10 / 20:10
+    - cron: '10 0 * * *'
+    - cron: '10 12 * * *'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: '采集范围'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - trending
+          - agent-cases
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# 与 deploy.yml 共用 pages 组，避免两个部署互相打断
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Collect trending + agent cases
+        id: collect
+        run: node tools/collect-static.js --only=${{ github.event.inputs.only || 'all' }}
+
+      - name: Commit if changed
+        id: commit
+        run: |
+          git add data/live.json
+          if git diff --cached --quiet -- data/live.json; then
+            echo "数据无变化，跳过提交"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          SUMMARY=$(node -e "const d=require('./data/live.json');const s=d.summary||{};console.log('三榜 '+s.periodsOk+'/'+s.periodsTotal+' · 案例 '+(s.agentCases||0)+' 条')")
+          git commit -m "chore(data): refresh live snapshot — ${SUMMARY}"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Summary
+        run: |
+          echo "### 全球资源速递 · 定时采集" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          node -e "
+            const d = require('./data/live.json');
+            const s = d.summary || {};
+            const lines = [
+              '| 项目 | 结果 |', '| --- | --- |',
+              '| 生成时间 | ' + d.generatedAt + ' |',
+              '| GitHub 三榜 | ' + s.periodsOk + '/' + s.periodsTotal + ' 可用 |',
+              '| Agent 案例 | ' + (s.agentCases || 0) + ' 条 |',
+              '| 新采集 / 沿用 | ' + (s.fresh || 0) + ' / ' + (s.carriedOver || 0) + ' |',
+              '| 是否有提交 | ${{ steps.commit.outputs.changed }} |'
+            ];
+            console.log(lines.join('\n'));
+          " >> "$GITHUB_STEP_SUMMARY"

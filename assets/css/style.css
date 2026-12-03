@@ -624,6 +624,21 @@ pre.engine-footer {
 .console-form input:focus, .console-form select:focus, .console-form textarea:focus { border-color: var(--c-indigo); }
 .console-note { font-size: 11.5px; line-height: 1.8; color: var(--text-3); margin: 12px 0 0; }
 .console-note code { font-family: var(--ff-mono); font-size: 11px; color: var(--c-sky); }
+
+/* 引擎状态卡：就绪 / 未配置 / 静态模式三种状态 */
+.engine-status { margin-bottom: 16px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: 12.5px; line-height: 1.75; }
+.engine-status b { display: block; margin-bottom: 6px; font-size: 13px; }
+.engine-status p { margin: 6px 0 0; color: var(--text-2); }
+.engine-status .out-list { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); }
+.engine-status .out-list li { margin: 3px 0; }
+.engine-status code { font-family: var(--ff-mono); font-size: 11px; color: var(--c-sky); }
+.engine-status.ok { border-left-color: var(--c-pass); }
+.engine-status.ok b { color: var(--c-pass); }
+.engine-status.warn { border-left-color: var(--c-gated); }
+.engine-status.warn b { color: var(--c-gated); }
+.engine-status .mono { font-family: var(--ff-mono); font-size: 11px; color: var(--text-3); word-break: break-all; }
+.console-form select:disabled, .console-form input:disabled { opacity: .5; cursor: not-allowed; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
 .out-card { padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-top: 4px; }
 .out-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
 .out-desc { font-size: 12.5px; line-height: 1.8; color: var(--text-2); margin: 0 0 14px; }

@@ -12,6 +12,9 @@
 
   var state = {
     online: false, stateData: null, issue: null, rules: null,
+    caps: null,          // 在线模式：后端下发的运行能力（引擎是否就绪等）
+    live: null,          // 静态模式：定时采集产物 data/live.json
+    liveState: 'none',   // none | loaded | missing
     board: 'resources', page: 1, perPage: 50,
     cat: 'all', status: 'all', layer: 'all', taxonomy: 'all', q: '',
     sort: 'default', trendPeriod: 'daily', trendData: null, casesData: null,
@@ -67,6 +70,7 @@
     bindGlobal();
     api('/api/state').then(function (d) {
       state.online = true; state.stateData = d; state.rules = d.rules;
+      state.caps = d.capabilities || null;
       state.issue = null;
       return api('/api/issue');
     }).then(function (d) {
@@ -76,8 +80,34 @@
       .catch(function () {
         state.online = false;
         state.rules = localRules(); state.issue = localIssue();
-        setServerStatus(false); renderAll();
+        // 静态模式：优先用 GitHub Actions 定时采集的 live.json，读不到才退回历史快照
+        return loadLive().then(function () { setServerStatus(false); renderAll(); });
       });
+  }
+
+  /* 定时采集产物：data/live.json（由 tools/collect-static.js 或 Actions 生成） */
+  function loadLive() {
+    return fetch('data/live.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d || (!d.trending && !d.agentCases)) throw new Error('内容为空');
+        state.live = d; state.liveState = 'loaded';
+        return d;
+      })
+      .catch(function () { state.live = null; state.liveState = 'missing'; return null; });
+  }
+
+  /* 距今多久（用于标注数据新鲜度） */
+  function agoText(iso) {
+    if (!iso) return '未知时间';
+    var diff = Date.now() - new Date(iso).getTime();
+    if (isNaN(diff)) return '未知时间';
+    var min = Math.floor(diff / 60000);
+    if (min < 1) return '刚刚';
+    if (min < 60) return min + ' 分钟前';
+    var h = Math.floor(min / 60);
+    if (h < 24) return h + ' 小时前';
+    return Math.floor(h / 24) + ' 天前';
   }
   function localRules() {
     if (R) return {
@@ -118,8 +148,19 @@
   function setServerStatus(on) {
     var el = $('#serverStatus');
     el.className = 'server-status ' + (on ? 'on' : 'off');
-    el.querySelector('span').textContent = on ? '已同步 · 在线' : '静态快照';
-    el.title = on ? '后端功能服务已连接：可刷新同步、真实采集、写入期次' : '未连接后端：浏览与规则引擎可用，采集/写入需启动 node server.js';
+    var txt, title;
+    if (on) {
+      txt = '已同步 · 在线';
+      title = '后端已连接：可刷新同步、真实采集、写入期次、运行本机引擎';
+    } else if (state.live && state.live.generatedAt) {
+      txt = '静态 · 定时采集';
+      title = '数据来自 GitHub Actions 定时采集（' + fmtDate(state.live.generatedAt) + '）；采集与写入需启动 node server.js';
+    } else {
+      txt = '静态快照';
+      title = '未连接后端，也无定时采集数据：浏览与规则引擎可用；要真实采集请启动 node server.js';
+    }
+    el.querySelector('span').textContent = txt;
+    el.title = title;
   }
 
   /* ---------- 全局渲染 ---------- */
@@ -154,13 +195,27 @@
   function renderStatusBar() {
     var i = state.issue || {}, ru = state.rules || {};
     var rot = R ? R.rotationFor(i.date || shortDate()) : null;
+
+    /* 数据时效：区分「实时」「定时采集」「历史快照」三种可信度 */
+    var freshness, modeText;
+    if (state.online) {
+      freshness = '实时采集';
+      modeText = '在线 · 可采集';
+    } else if (state.live && state.live.generatedAt) {
+      freshness = agoText(state.live.generatedAt) + ' · 定时';
+      modeText = '静态 · 定时数据';
+    } else {
+      freshness = '历史快照';
+      modeText = '静态 · 只读';
+    }
+
     var items = [
       ['当前期次', esc(i.date || shortDate())],
       ['数据状态', i.status === 'degraded' ? '部分降级' : i.status === 'snapshot' || i.status === 'seeded' ? '最新快照' : '已同步'],
       ['结果数量', String((i.resources || []).length + (i.news || []).length) + ' 项'],
       ['当天轮换', esc(rot ? rot.rotation.label : i.rotation || '—')],
-      ['最新快照', fmtDate(i.syncedAt).slice(0, 16)],
-      ['运行模式', state.online ? '在线 · 可采集' : '静态 · 只读']
+      ['数据时效', esc(freshness)],
+      ['运行模式', esc(modeText)]
     ];
     $('#statusBar').innerHTML = items.map(function (x) {
       return '<div class="status-cell"><span class="k">' + x[0] + '</span><span class="v">' + x[1] + '</span></div>';
@@ -454,14 +509,41 @@
 
   /* ---------- 在线采集：三榜 / 案例库 ---------- */
   function loadTrending(force) {
-    if (!state.online) { toast('静态模式：展示归档快照；启动 node server.js 可实时抓取三榜', 'warn'); return; }
+    if (!state.online) {
+      /* 静态模式：优先使用定时采集产物，其次退回快照 */
+      if (state.trendData && !force) return;
+      if (state.live && state.live.trending) {
+        var t = state.live.trending;
+        var okCount = ['daily', 'weekly', 'monthly'].filter(function (p) { return t[p] && t[p].ok; }).length;
+        state.trendData = { ok: true, periods: t, okCount: okCount, fromLive: true };
+        renderResults(); renderStatusBar();
+        var carried = ['daily', 'weekly', 'monthly'].filter(function (p) { return t[p] && t[p].carriedOver; }).length;
+        toast('已载入定时采集数据（' + agoText(state.live.generatedAt) + '）' +
+          (carried ? ' · ' + carried + ' 个榜单沿用上次结果' : ''), carried ? 'warn' : '');
+      } else {
+        toast('无定时采集数据，显示历史快照；启动 node server.js 可实时抓取三榜', 'warn');
+      }
+      return;
+    }
     if (state.trendData && !force) return;
     toast('正在抓取 GitHub Trending 三榜…');
     api('/api/trending').then(function (d) { state.trendData = d; renderResults(); renderStatusBar(); toast(d.okCount === 3 ? '三榜同步完成' : '部分榜单降级，已如实标注', d.okCount === 3 ? '' : 'warn'); })
       .catch(function (e) { toast('抓取失败：' + e.message, 'err'); });
   }
   function loadCases(force) {
-    if (!state.online) { toast('静态模式：展示归档快照；启动 node server.js 可实时抓取 /new', 'warn'); return; }
+    if (!state.online) {
+      if (state.casesData && !force) return;
+      var lc = state.live && state.live.agentCases;
+      if (lc && (lc.items || []).length) {
+        state.casesData = lc;
+        renderResults();
+        toast('已载入定时采集的案例库（' + agoText(lc.fetchedAt || state.live.generatedAt) + '）' +
+          (lc.carriedOver ? ' · 沿用上次结果' : ''), lc.carriedOver ? 'warn' : '');
+      } else {
+        toast('无定时采集数据，显示历史快照；启动 node server.js 可实时抓取 /new', 'warn');
+      }
+      return;
+    }
     if (state.casesData && !force) return;
     toast('正在抓取 agentusecases.ai/new…');
     api('/api/agent-cases').then(function (d) { state.casesData = d; renderResults(); toast(d.ok ? '案例库同步完成' : '案例库抓取降级：' + (d.error || ''), d.ok ? '' : 'warn'); })
@@ -515,10 +597,42 @@
   }
   function consoleEngine() {
     var rot = R ? R.rotationFor(state.issue ? state.issue.date : shortDate()) : null;
-    return '<div class="console-form"><label>运行模式 <select id="engMode"><option value="radar">雷达层（每日必跑，约 13s）</option>' +
-      '<option value="rotation">轮换层（' + esc(rot ? rot.rotation.label : '按当天类型') + '）</option></select></label>' +
-      '<label>深挖主题 <input id="engSubject" placeholder="取自当天雷达真实话题"></label>' +
-      '<button class="btn primary" id="engRun">运行引擎</button></div>' +
+    var caps = state.caps || {};
+    var ready = !!caps.engineReady;
+    var card = '';
+
+    if (!state.online) {
+      card = '<div class="engine-status">' +
+        '<b>静态模式：引擎不可用</b>' +
+        '<p>引擎要在你自己的机器上跑 Python，静态托管的环境没有后端。在本仓库根目录执行：</p>' +
+        '<pre class="cmd-pre">npm start</pre>' +
+        '<p>配好 <code>.env</code> 后刷新本页即可运行。命令骨架可先在「命令构造器」生成并复制。</p>' +
+        '</div>';
+    } else if (!ready) {
+      card = '<div class="engine-status warn">' +
+        '<b>引擎未配置 · 不影响其他功能</b>' +
+        ((caps.engineIssues || []).length
+          ? '<ul class="out-list">' + caps.engineIssues.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+          : '') +
+        '<p>启用步骤：</p>' +
+        '<ol class="out-list">' +
+        '<li>把 <code>.env.example</code> 复制为 <code>.env</code></li>' +
+        '<li>填 <code>LAST30DAYS_ROOT</code>（包含 <code>skills/last30days</code> 的目录）</li>' +
+        '<li>Python 不在 PATH 时填 <code>PYTHON_BIN</code></li>' +
+        '<li>重启 <code>npm start</code> 并刷新本页</li>' +
+        '</ol>' +
+        '<p class="console-note">可以先跑 <code>npm run doctor</code> 体检。浏览、采集、核验、去重、合规检查都不依赖引擎。</p>' +
+        '</div>';
+    } else {
+      card = '<div class="engine-status ok"><b>引擎就绪</b> · Python ' + esc((caps.engine && caps.engine.pythonVersion) || '?') +
+        ' · <span class="mono">' + esc((caps.engine && caps.engine.script) || '') + '</span></div>';
+    }
+
+    return card +
+      '<div class="console-form"><label>运行模式 <select id="engMode"' + (ready ? '' : ' disabled') + '><option value="radar">雷达层（每日必跑，约 13s）</option>' +
+      '<option value="rotation"' + (ready ? '' : ' disabled') + '>轮换层（' + esc(rot ? rot.rotation.label : '按当天类型') + '）</option></select></label>' +
+      '<label>深挖主题 <input id="engSubject" placeholder="取自当天雷达真实话题"' + (ready ? '' : ' disabled') + '></label>' +
+      '<button class="btn primary" id="engRun"' + (ready ? '' : ' disabled') + '>运行引擎</button></div>' +
       '<p class="console-note">真实 spawn 本机 Python 3.12+ 与 last30days v4.3.2；带领域词自动加 EXCLUDE_SOURCES=x 绕开不稳定的 X 源。失败按降级逻辑如实记录，不虚构条目。</p><div id="engOut"></div>';
   }
   function consoleLogs() {

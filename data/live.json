@@ -1,0 +1,830 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-03T09:40:51.852Z",
+  "generatedBy": "tools/collect-static.js",
+  "trigger": "local",
+  "node": "v22.22.2",
+  "trending": {
+    "daily": {
+      "ok": true,
+      "period": "daily",
+      "url": "https://github.com/trending?since=daily",
+      "items": [
+        {
+          "name": "elementalsouls/Claude-BugHunter",
+          "desc": "A Claude Code skill bundle for bug hunting and external red-team work - 85 skills, 16 slash commands, 681 disclosed-report patterns curated across 24 core vulnerability classes, plus enterprise identity + infrastructure attack matrices.",
+          "url": "https://github.com/elementalsouls/Claude-BugHunter",
+          "language": "Python",
+          "stars": 33683,
+          "forks": 3332,
+          "delta": 1595,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "1,595 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "obra/superpowers",
+          "desc": "An agentic skills framework & software development methodology that works.",
+          "url": "https://github.com/obra/superpowers",
+          "language": "Shell",
+          "stars": 331784,
+          "forks": 29687,
+          "delta": 973,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "973 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "firecrawl/firecrawl",
+          "desc": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.",
+          "url": "https://github.com/firecrawl/firecrawl",
+          "language": "TypeScript",
+          "stars": 215780,
+          "forks": 11503,
+          "delta": 839,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "839 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "cathrynlavery/diagram-design",
+          "desc": "Editorial diagram design for Claude Code, Codex, GitHub Copilot, Cursor, Factory Droid, Qoder, and Pi. 54 diagram types. Self-contained HTML + SVG. No shadows. No Mermaid slop.",
+          "url": "https://github.com/cathrynlavery/diagram-design",
+          "language": "HTML",
+          "stars": 78193,
+          "forks": 5443,
+          "delta": 809,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "809 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "zhouxiaoka/autoclip",
+          "desc": "AutoClip｜The open-source OpusClip alternative — local-first AI clipping & MCP server, zero subscriptions. 一个链接，一键出片。开源 AI 视频剪辑桌面工具，将播客、访谈、课程等长视频自动剪成短视频，生成字幕、封面和发布文案，适配抖音、小红书、TikTok、Reels 与 YouTube Shorts。",
+          "url": "https://github.com/zhouxiaoka/autoclip",
+          "language": "Python",
+          "stars": 21284,
+          "forks": 2962,
+          "delta": 790,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "790 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "XiaoYouChR/Ghost-Downloader-3",
+          "desc": "The only downloader you need. 下载器的集大成者。",
+          "url": "https://github.com/XiaoYouChR/Ghost-Downloader-3",
+          "language": "Python",
+          "stars": 23907,
+          "forks": 1684,
+          "delta": 771,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "771 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "mvanhorn/last30days-skill",
+          "desc": "The #1 agentic social search engine. AI agent skill that researches any topic across Reddit, X, YouTube, TikTok, HN, Polymarket & 15+ sources.",
+          "url": "https://github.com/mvanhorn/last30days-skill",
+          "language": "Python",
+          "stars": 79873,
+          "forks": 7328,
+          "delta": 693,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "693 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "HKUDS/CLI-Anything",
+          "desc": "\"CLI-Anything: Making ALL Software Agent-Native\" -- CLI-Hub: https://clianything.cc/",
+          "url": "https://github.com/HKUDS/CLI-Anything",
+          "language": "Python",
+          "stars": 70220,
+          "forks": 6587,
+          "delta": 577,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "577 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "jingyaogong/minimind",
+          "desc": "🧠 两小时从 0 训出你的 64M 大模型。Train your own 64M LLM from scratch in 2 hours.",
+          "url": "https://github.com/jingyaogong/minimind",
+          "language": "Python",
+          "stars": 75071,
+          "forks": 9943,
+          "delta": 557,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "557 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "toeverything/AFFiNE",
+          "desc": "There can be more than Notion and Miro. AFFiNE(pronounced [ə‘fain]) is a next-gen knowledge base that brings planning, sorting and creating all together. Privacy first, open-source, customizable and ready to use.",
+          "url": "https://github.com/toeverything/AFFiNE",
+          "language": "TypeScript",
+          "stars": 81909,
+          "forks": 6137,
+          "delta": 463,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "463 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "google-labs-code/stitch-skills",
+          "desc": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
+          "url": "https://github.com/google-labs-code/stitch-skills",
+          "language": "TypeScript",
+          "stars": 15912,
+          "forks": 1837,
+          "delta": 400,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "400 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "mjmirza/app-store-compliance",
+          "desc": "Avoid common App Store and Google Play rejections. Open playbook and pre-submission guard with 128 documented rejection patterns and fixes, privacy manifest and Data safety checks, 117 tracked deadlines (EU AI Act, DSA, COPPA, age laws), and a skill for AI coding agents.",
+          "url": "https://github.com/mjmirza/app-store-compliance",
+          "language": "Shell",
+          "stars": 10747,
+          "forks": 881,
+          "delta": 396,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "396 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "Tracer-Cloud/opensre",
+          "desc": "The open-source agent for CI/CD reliability.",
+          "url": "https://github.com/Tracer-Cloud/opensre",
+          "language": "Python",
+          "stars": 17783,
+          "forks": 2405,
+          "delta": 302,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "302 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "cursor/plugins",
+          "desc": "Cursor plugin specification and official plugins",
+          "url": "https://github.com/cursor/plugins",
+          "language": "TypeScript",
+          "stars": 21226,
+          "forks": 2514,
+          "delta": 232,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "232 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "openvinotoolkit/openvino",
+          "desc": "OpenVINO™ is an open source toolkit for optimizing and deploying AI inference",
+          "url": "https://github.com/openvinotoolkit/openvino",
+          "language": "C++",
+          "stars": 13659,
+          "forks": 4041,
+          "delta": 157,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "157 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        },
+        {
+          "name": "nginx/nginx",
+          "desc": "The official NGINX Open Source repository.",
+          "url": "https://github.com/nginx/nginx",
+          "language": "C",
+          "stars": 34292,
+          "forks": 8692,
+          "delta": 132,
+          "deltaLabel": "今日新增 star",
+          "deltaRaw": "132 stars today",
+          "period": "daily",
+          "sourceUrl": "https://github.com/trending?since=daily"
+        }
+      ],
+      "count": 16,
+      "label": "今日新增 star",
+      "snapshot": "2026-12-03T09:40:54.191Z",
+      "note": "今日新增 star为 2026-12-03 核验时点快照，以页面当前显示为准",
+      "fetchedAt": "2026-12-03T09:40:54.191Z",
+      "carriedOver": false,
+      "error": null
+    },
+    "weekly": {
+      "ok": true,
+      "period": "weekly",
+      "url": "https://github.com/trending?since=weekly",
+      "items": [
+        {
+          "name": "mvanhorn/last30days-skill",
+          "desc": "The #1 agentic social search engine. AI agent skill that researches any topic across Reddit, X, YouTube, TikTok, HN, Polymarket & 15+ sources.",
+          "url": "https://github.com/mvanhorn/last30days-skill",
+          "language": "Python",
+          "stars": 79873,
+          "forks": 7328,
+          "delta": 4684,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "4,684 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "n8n-io/nod",
+          "desc": "Open source personal agent with its own computer. It chases invoices, preps your calls and cancels trials on real websites, and asks before it acts. Runs on your machine with the model you choose. By n8n.",
+          "url": "https://github.com/n8n-io/nod",
+          "language": "TypeScript",
+          "stars": 6372,
+          "forks": 929,
+          "delta": 2709,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "2,709 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "kajisho5/ffmpeg-skill",
+          "desc": "Local video editor for coding agents: 41 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex. Cut, captions, reframe, loudness, platform exports. No cloud, no API keys.",
+          "url": "https://github.com/kajisho5/ffmpeg-skill",
+          "language": "Python",
+          "stars": 13837,
+          "forks": 1090,
+          "delta": 2675,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "2,675 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "google-labs-code/stitch-skills",
+          "desc": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
+          "url": "https://github.com/google-labs-code/stitch-skills",
+          "language": "TypeScript",
+          "stars": 15912,
+          "forks": 1837,
+          "delta": 2668,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "2,668 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "obsidianmd/obsidian-skills",
+          "desc": "Teach your agent to use Obsidian and open formats including Markdown, Bases, JSON Canvas.",
+          "url": "https://github.com/obsidianmd/obsidian-skills",
+          "language": "Shell",
+          "stars": 55948,
+          "forks": 3956,
+          "delta": 2082,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "2,082 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "alibaba/open-code-review",
+          "desc": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+          "url": "https://github.com/alibaba/open-code-review",
+          "language": "Go",
+          "stars": 57974,
+          "forks": 4628,
+          "delta": 1678,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "1,678 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "meta/astryx",
+          "desc": "An open source design system that's fully customizable and agent ready",
+          "url": "https://github.com/meta/astryx",
+          "language": "TypeScript",
+          "stars": 34574,
+          "forks": 2691,
+          "delta": 1429,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "1,429 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "GoogleChrome/modern-web-guidance-src",
+          "desc": "Keep your coding agent up to date with the latest web best practices",
+          "url": "https://github.com/GoogleChrome/modern-web-guidance-src",
+          "language": "TypeScript",
+          "stars": 12462,
+          "forks": 783,
+          "delta": 1420,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "1,420 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "backnotprop/plannotator",
+          "desc": "The workspace to stay in the loop and on top of agents - shape, decide, plan, annotate, review code, share with team, and send all feedback to agents with one click.",
+          "url": "https://github.com/backnotprop/plannotator",
+          "language": "TypeScript",
+          "stars": 16270,
+          "forks": 1391,
+          "delta": 1177,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "1,177 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "tradermonty/claude-trading-skills",
+          "desc": "Claude Code skills for equity investors and traders — market analysis, technical charting, economic calendars, screeners, and trading strategy development.",
+          "url": "https://github.com/tradermonty/claude-trading-skills",
+          "language": "Python",
+          "stars": 9576,
+          "forks": 1528,
+          "delta": 1076,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "1,076 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "we-promise/sure",
+          "desc": "The personal finance app for everyone (by everyone)",
+          "url": "https://github.com/we-promise/sure",
+          "language": "Ruby",
+          "stars": 18893,
+          "forks": 1605,
+          "delta": 945,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "945 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "ChromeDevTools/chrome-devtools-mcp",
+          "desc": "Chrome DevTools for coding agents",
+          "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+          "language": "TypeScript",
+          "stars": 60278,
+          "forks": 4850,
+          "delta": 922,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "922 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "ag-ui-protocol/ag-ui",
+          "desc": "AG-UI: the Agent-User Interaction Protocol. Bring Agents into Frontend Applications.",
+          "url": "https://github.com/ag-ui-protocol/ag-ui",
+          "language": "TypeScript",
+          "stars": 22527,
+          "forks": 2071,
+          "delta": 808,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "808 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "dream-num/univer",
+          "desc": "Build your own AI office with Univer Office SDK. Bring editing, calculation, collaboration, and file processing into your product for people and AI agents. Built on an extensible open-source core.",
+          "url": "https://github.com/dream-num/univer",
+          "language": "TypeScript",
+          "stars": 32447,
+          "forks": 2851,
+          "delta": 731,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "731 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        },
+        {
+          "name": "pookjw/HermesEnabler",
+          "desc": "Enable Hermès Watch Faces on any Apple Watch devices",
+          "url": "https://github.com/pookjw/HermesEnabler",
+          "language": "Objective-C",
+          "stars": 2766,
+          "forks": 217,
+          "delta": 251,
+          "deltaLabel": "本周新增 star",
+          "deltaRaw": "251 stars this week",
+          "period": "weekly",
+          "sourceUrl": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "count": 15,
+      "label": "本周新增 star",
+      "snapshot": "2026-12-03T09:40:56.018Z",
+      "note": "本周新增 star为 2026-12-03 核验时点快照，以页面当前显示为准",
+      "fetchedAt": "2026-12-03T09:40:56.018Z",
+      "carriedOver": false,
+      "error": null
+    },
+    "monthly": {
+      "ok": true,
+      "period": "monthly",
+      "url": "https://github.com/trending?since=monthly",
+      "items": [
+        {
+          "name": "pingdotgg/t3code",
+          "desc": "The best way to control Claude Code, Codex and more from any computer or phone",
+          "url": "https://github.com/pingdotgg/t3code",
+          "language": "TypeScript",
+          "stars": 87864,
+          "forks": 15248,
+          "delta": 47623,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "47,623 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "Ebony-Vinyl/dsh-our-free-model",
+          "desc": "在 dsh 里装上这个插件即可，无需登录、注册或填 API Key，就能使用包括 DeepSeek V4.1 Flash、Kimi K3 在内的前沿模型——完全免费，不限量。 All you do is install this plugin in dsh: no login, no sign-up, no API key — the frontier models are just there, DeepSeek V4.1 Flash and Kimi K3 among them. Completely free, with no usage cap.",
+          "url": "https://github.com/Ebony-Vinyl/dsh-our-free-model",
+          "language": "JavaScript",
+          "stars": 93300,
+          "forks": 2661,
+          "delta": 38831,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "38,831 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "elementalsouls/Claude-BugHunter",
+          "desc": "A Claude Code skill bundle for bug hunting and external red-team work - 85 skills, 16 slash commands, 681 disclosed-report patterns curated across 24 core vulnerability classes, plus enterprise identity + infrastructure attack matrices.",
+          "url": "https://github.com/elementalsouls/Claude-BugHunter",
+          "language": "Python",
+          "stars": 33683,
+          "forks": 3332,
+          "delta": 27436,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "27,436 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "sherlock-project/sherlock",
+          "desc": "Hunt down social media accounts by username across social networks",
+          "url": "https://github.com/sherlock-project/sherlock",
+          "language": "Python",
+          "stars": 120592,
+          "forks": 13706,
+          "delta": 25298,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "25,298 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "cloudflare/security-audit-skill",
+          "desc": "A coding-agent skill for multi-phase security audits with independently verified, machine-readable findings",
+          "url": "https://github.com/cloudflare/security-audit-skill",
+          "language": "JavaScript",
+          "stars": 81793,
+          "forks": 5580,
+          "delta": 24957,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "24,957 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "pbakaus/impeccable",
+          "desc": "The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.",
+          "url": "https://github.com/pbakaus/impeccable",
+          "language": "Rust",
+          "stars": 121193,
+          "forks": 7310,
+          "delta": 21211,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "21,211 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "Nutlope/hallmark",
+          "desc": "Anti-AI-slop design skill for Claude Code, Cursor, and Codex.",
+          "url": "https://github.com/Nutlope/hallmark",
+          "language": "CSS",
+          "stars": 65714,
+          "forks": 3664,
+          "delta": 19575,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "19,575 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "milind-soni/OpenMausBot",
+          "desc": "Open-source Grok Bot alternative with a virtual machine that bots can use",
+          "url": "https://github.com/milind-soni/OpenMausBot",
+          "language": "TypeScript",
+          "stars": 30175,
+          "forks": 4305,
+          "delta": 19211,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "19,211 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "anthropics/skills",
+          "desc": "Public repository for Agent Skills",
+          "url": "https://github.com/anthropics/skills",
+          "language": "Python",
+          "stars": 203829,
+          "forks": 23859,
+          "delta": 17562,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "17,562 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "heygen-com/hyperframes",
+          "desc": "Open-source AI video editor: edit your own footage, or create and remake any video with Claude Code, Codex or the free Studio app. Write HTML, render MP4. By HeyGen.",
+          "url": "https://github.com/heygen-com/hyperframes",
+          "language": "TypeScript",
+          "stars": 95019,
+          "forks": 8951,
+          "delta": 17451,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "17,451 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "yetone/magpie",
+          "desc": "Pool every plan you pay for — Claude, ChatGPT, Copilot, GLM Coding Plan, Kimi Code and more — and use them in any agent: Claude Code, Codex, Claude Desktop… When one runs out, the next takes over.",
+          "url": "https://github.com/yetone/magpie",
+          "language": "Go",
+          "stars": 45155,
+          "forks": 4153,
+          "delta": 17005,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "17,005 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "thedotmack/claude-mem",
+          "desc": "Persistent Context Across Sessions for Every Agent – Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
+          "url": "https://github.com/thedotmack/claude-mem",
+          "language": "TypeScript",
+          "stars": 121467,
+          "forks": 10587,
+          "delta": 11718,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "11,718 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "HKUDS/DeepTutor",
+          "desc": "DeepTutor: Lifelong Personalized Tutoring. https://deeptutor.info/ .",
+          "url": "https://github.com/HKUDS/DeepTutor",
+          "language": "Python",
+          "stars": 65296,
+          "forks": 7861,
+          "delta": 11282,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "11,282 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "vercel-labs/agent-browser",
+          "desc": "Browser automation CLI for AI agents",
+          "url": "https://github.com/vercel-labs/agent-browser",
+          "language": "Rust",
+          "stars": 55242,
+          "forks": 3852,
+          "delta": 10066,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "10,066 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "kajisho5/ffmpeg-skill",
+          "desc": "Local video editor for coding agents: 41 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex. Cut, captions, reframe, loudness, platform exports. No cloud, no API keys.",
+          "url": "https://github.com/kajisho5/ffmpeg-skill",
+          "language": "Python",
+          "stars": 13837,
+          "forks": 1090,
+          "delta": 9296,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "9,296 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "AgriciDaniel/claude-seo",
+          "desc": "Universal SEO skill for Claude Code. 29 sub-skills + 20 sub-agents covering technical SEO, E-E-A-T, schema, GEO/AEO, agent readiness (Lighthouse Agentic Browsing, WebMCP, llms.txt), backlinks, local SEO, e-commerce, international SEO, Google APIs, and PDF/HTML/Excel reporting. 11 optional extensions for live SEO data.",
+          "url": "https://github.com/AgriciDaniel/claude-seo",
+          "language": "Python",
+          "stars": 34356,
+          "forks": 4265,
+          "delta": 8474,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "8,474 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "google-labs-code/stitch-skills",
+          "desc": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
+          "url": "https://github.com/google-labs-code/stitch-skills",
+          "language": "TypeScript",
+          "stars": 15912,
+          "forks": 1837,
+          "delta": 6906,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "6,906 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "Jakeschincariol/instagram-agent-skill",
+          "desc": "Thirteen Claude skills that run an Instagram account: Reels off 26 scored hook formulas, a viral research skill, a caption linter, and a humanizer. Free, MIT.",
+          "url": "https://github.com/Jakeschincariol/instagram-agent-skill",
+          "language": "Python",
+          "stars": 11444,
+          "forks": 1797,
+          "delta": 6818,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "6,818 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        },
+        {
+          "name": "backnotprop/plannotator",
+          "desc": "The workspace to stay in the loop and on top of agents - shape, decide, plan, annotate, review code, share with team, and send all feedback to agents with one click.",
+          "url": "https://github.com/backnotprop/plannotator",
+          "language": "TypeScript",
+          "stars": 16270,
+          "forks": 1391,
+          "delta": 6417,
+          "deltaLabel": "本月新增 star",
+          "deltaRaw": "6,417 stars this month",
+          "period": "monthly",
+          "sourceUrl": "https://github.com/trending?since=monthly"
+        }
+      ],
+      "count": 19,
+      "label": "本月新增 star",
+      "snapshot": "2026-12-03T09:40:58.003Z",
+      "note": "本月新增 star为 2026-12-03 核验时点快照，以页面当前显示为准",
+      "fetchedAt": "2026-12-03T09:40:58.003Z",
+      "carriedOver": false,
+      "error": null
+    }
+  },
+  "agentCases": {
+    "ok": true,
+    "url": "https://agentusecases.ai/new",
+    "items": [
+      {
+        "name": "update client crm and booking calendar from emailed requests",
+        "url": "https://agentusecases.ai/use-case/update-client-crm-and-booking-calendar-from-emailed-requests",
+        "slug": "/use-case/update-client-crm-and-booking-calendar-from-emailed-requests"
+      },
+      {
+        "name": "build a full e commerce store from figma designs",
+        "url": "https://agentusecases.ai/use-case/build-a-full-e-commerce-store-from-figma-designs",
+        "slug": "/use-case/build-a-full-e-commerce-store-from-figma-designs"
+      },
+      {
+        "name": "send a daily news briefing and run an autonomous kid tablet ",
+        "url": "https://agentusecases.ai/use-case/send-a-daily-news-briefing-and-run-an-autonomous-kid-tablet-",
+        "slug": "/use-case/send-a-daily-news-briefing-and-run-an-autonomous-kid-tablet-"
+      },
+      {
+        "name": "find faster quantum algorithms with agents and formal verifi",
+        "url": "https://agentusecases.ai/use-case/find-faster-quantum-algorithms-with-agents-and-formal-verifi",
+        "slug": "/use-case/find-faster-quantum-algorithms-with-agents-and-formal-verifi"
+      },
+      {
+        "name": "run content across 13 platforms with 11 agents",
+        "url": "https://agentusecases.ai/use-case/run-content-across-13-platforms-with-11-agents",
+        "slug": "/use-case/run-content-across-13-platforms-with-11-agents"
+      },
+      {
+        "name": "run a d d game as dungeon master and a consulting business",
+        "url": "https://agentusecases.ai/use-case/run-a-d-d-game-as-dungeon-master-and-a-consulting-business",
+        "slug": "/use-case/run-a-d-d-game-as-dungeon-master-and-a-consulting-business"
+      },
+      {
+        "name": "build and post resale listings from photos",
+        "url": "https://agentusecases.ai/use-case/build-and-post-resale-listings-from-photos",
+        "slug": "/use-case/build-and-post-resale-listings-from-photos"
+      },
+      {
+        "name": "turn receipt photos into bookkeeping and a tax return csv",
+        "url": "https://agentusecases.ai/use-case/turn-receipt-photos-into-bookkeeping-and-a-tax-return-csv",
+        "slug": "/use-case/turn-receipt-photos-into-bookkeeping-and-a-tax-return-csv"
+      },
+      {
+        "name": "extract client data from thousands of invoice files",
+        "url": "https://agentusecases.ai/use-case/extract-client-data-from-thousands-of-invoice-files",
+        "slug": "/use-case/extract-client-data-from-thousands-of-invoice-files"
+      },
+      {
+        "name": "audit a product by having an agent sign up and use it",
+        "url": "https://agentusecases.ai/use-case/audit-a-product-by-having-an-agent-sign-up-and-use-it",
+        "slug": "/use-case/audit-a-product-by-having-an-agent-sign-up-and-use-it"
+      },
+      {
+        "name": "offload daily news and growing chunks of work to an agent",
+        "url": "https://agentusecases.ai/use-case/offload-daily-news-and-growing-chunks-of-work-to-an-agent",
+        "slug": "/use-case/offload-daily-news-and-growing-chunks-of-work-to-an-agent"
+      },
+      {
+        "name": "reverse engineer claude desktop s cowork architecture from m",
+        "url": "https://agentusecases.ai/use-case/reverse-engineer-claude-desktop-s-cowork-architecture-from-m",
+        "slug": "/use-case/reverse-engineer-claude-desktop-s-cowork-architecture-from-m"
+      },
+      {
+        "name": "let an agent hunt and complete crypto bounties as a side hus",
+        "url": "https://agentusecases.ai/use-case/let-an-agent-hunt-and-complete-crypto-bounties-as-a-side-hus",
+        "slug": "/use-case/let-an-agent-hunt-and-complete-crypto-bounties-as-a-side-hus"
+      },
+      {
+        "name": "add hard coded portuguese subtitles to a movie",
+        "url": "https://agentusecases.ai/use-case/add-hard-coded-portuguese-subtitles-to-a-movie",
+        "slug": "/use-case/add-hard-coded-portuguese-subtitles-to-a-movie"
+      },
+      {
+        "name": "run claude computer use on a dedicated second laptop",
+        "url": "https://agentusecases.ai/use-case/run-claude-computer-use-on-a-dedicated-second-laptop",
+        "slug": "/use-case/run-claude-computer-use-on-a-dedicated-second-laptop"
+      },
+      {
+        "name": "configure a raspberry pi syslog server and cloudflared",
+        "url": "https://agentusecases.ai/use-case/configure-a-raspberry-pi-syslog-server-and-cloudflared",
+        "slug": "/use-case/configure-a-raspberry-pi-syslog-server-and-cloudflared"
+      },
+      {
+        "name": "manage homelab calendar and job search with an agent",
+        "url": "https://agentusecases.ai/use-case/manage-homelab-calendar-and-job-search-with-an-agent",
+        "slug": "/use-case/manage-homelab-calendar-and-job-search-with-an-agent"
+      },
+      {
+        "name": "use claude for computer cleanup budgeting and scheduling cli",
+        "url": "https://agentusecases.ai/use-case/use-claude-for-computer-cleanup-budgeting-and-scheduling-cli",
+        "slug": "/use-case/use-claude-for-computer-cleanup-budgeting-and-scheduling-cli"
+      },
+      {
+        "name": "add test cases for a feature change in legacy python",
+        "url": "https://agentusecases.ai/use-case/add-test-cases-for-a-feature-change-in-legacy-python",
+        "slug": "/use-case/add-test-cases-for-a-feature-change-in-legacy-python"
+      },
+      {
+        "name": "research a company and plan interview strategy",
+        "url": "https://agentusecases.ai/use-case/research-a-company-and-plan-interview-strategy",
+        "slug": "/use-case/research-a-company-and-plan-interview-strategy"
+      }
+    ],
+    "count": 20,
+    "dateHeaders": [
+      "Dec 2, 2026",
+      "Dec 1, 2026",
+      "Nov 30, 2026",
+      "Nov 29, 2026",
+      "Nov 28, 2026",
+      "Nov 27, 2026"
+    ],
+    "snapshot": "2026-12-03T09:40:58.542Z",
+    "note": "优先取 7 天内新增；逐条打开核验场景 / 效果 / 原始来源 / View prompt，网友自述收益不背书为可复现结论，以页面当前显示为准",
+    "error": null,
+    "fetchedAt": "2026-12-03T09:40:58.542Z",
+    "carriedOver": false
+  },
+  "summary": {
+    "periodsOk": 3,
+    "periodsTotal": 3,
+    "agentCases": 20,
+    "fresh": 4,
+    "carriedOver": 0,
+    "degraded": false,
+    "tookMs": 6692
+  }
+}

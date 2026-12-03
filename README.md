@@ -1,118 +1,229 @@
 # 全球资源速递 · Global Resource Express
 
-把「今日领域动态 + 9 类可核验资源清单」的产出规则，做成一个**可交互的数据应用**：浏览、筛选、排序、导出、逐条看证据，并把需求规格里的规则（轮换、命令构造、去重、核验、合规、配额）做成可调用的功能。
+把「每日领域动态雷达 + 9 类可核验资源清单」的作业规则，做成可以点、可以查、可以验证的网站。
 
-不是静态归档页，也不是定时任务；订阅与邮件已明确不在范围内。
+不是静态归档页，也不是定时任务：规则被编码成可执行的前后端代码，数据能真实采集，检查项能真的跑。订阅与邮件已明确不在范围内。
 
-## 两种运行模式
+- **零依赖**：没有 `node_modules`，不需要 `npm install`
+- **双模式**：本地起服务是全功能，部署到 GitHub Pages 是只读 + 全部规则引擎
+- **可选引擎**：接上 `last30days` 就能跑深度雷达；不接也能用全部核心功能
 
-| 模式 | 启动方式 | 能力 |
-|---|---|---|
-| **在线**（推荐） | `node server.js` → <http://localhost:3000> | 真实采集、写入期次、调用本机引擎、JSON 持久化、运行日志 |
-| **静态快照** | 直接打开 `index.html`，或 GitHub Pages | 只读浏览 + 全部规则引擎功能（前端同构，无后端） |
+---
 
-前端启动时探测 `/api/state`：命中即进入在线模式，失败自动回退静态快照，不会报错白屏。
-两种模式下规则引擎完全一致——`lib/rules.js` 同时以 `window.GRE_RULES`（浏览器）和 `module.exports`（Node）导出。
-
-## 功能
-
-### 01 数据浏览
-
-- 四个板块：**资源清单** / **领域动态** / **GitHub 趋势榜** / **Agent 案例库**
-- 趋势榜支持 **日榜 / 周榜 / 月榜** 三周期，按窗口新增 star 排名
-- 搜索（名称 / 说明 / 链接）、分类、核验状态、层级、信息类型筛选
-- 排序（名称 / 状态 / 分类 / velocity / points / 新增 star）、分页（25 / 50 / 100 每页）
-- CSV / JSON 导出、复制结果、复制携带筛选状态的链接
-- 详情抽屉：字段与证据、引擎原始输出、follow-up 命令、合规结论
-
-### 02 规则控制台
-
-| Tab | 作用 |
-|---|---|
-| 轮换计算器 | 选日期 → 当天星期几 → 轮换类型 + 信息类型 + 命令骨架 + 编排约束 |
-| 命令构造器 | 按模式生成 `last30days` 命令，自动加 `EXCLUDE_SOURCES=x` |
-| 7 天去重 | URL 标准化 + 名称匹配，对照历史期次判定是否重复 |
-| 链接核验 | 批量逐条打开 URL，判定 PASS / GATED / FAIL |
-| 合规闸门 | 命中违禁模式即拒绝；高风险领域给提示 |
-| 引擎运行 | 真实 spawn 本机 Python 3.12+ 执行 `last30days`，失败按降级逻辑记录 |
-| 运行日志 | 采集与降级记录 |
-
-### 03 分类词典
-
-11 类领域动态词典、9 类资源口径、7 天轮换表、核验判定表、参数与边界。
-
-### 04 核验与配额
-
-PASS / GATED / FAIL 分状态统计、每类 ≥5 条配额校验、领域动态 8–12 条区间检查、缺口与回补说明、两个技能的强制提示原文完整附录。
-
-### 05 期次归档
-
-新建 / 载入 / 删除期次；新建时按日期自动带出当天轮换类型。
-
-## 运行
-
-零依赖，无需 `npm install`。
+## 三步跑起来
 
 ```bash
-# 在线模式（可采集、可写入）
-node server.js
-# 自定义端口 / 监听地址
-PORT=8801 HOST=127.0.0.1 node server.js
+git clone https://github.com/will1989/global-resource-express.git
+cd global-resource-express
+npm start
 ```
 
-打开 <http://localhost:3000>。
+打开 <http://localhost:3000>。首次启动会自动从 `data/digests.js` 播种一期历史数据，站点不会空白。
 
-静态模式不需要任何命令：直接双击 `index.html`，或访问 GitHub Pages 部署地址。
+想先确认环境是否就绪：
+
+```bash
+npm run doctor
+```
+
+它会检查 Node 版本、数据文件、端口占用、Python 与引擎、三个数据源的可达性，并给出结论。**引擎未配置只会提示，不算失败**——核心功能不依赖它。
+
+需要自定义（端口、引擎路径、数据目录）：
+
+```bash
+cp .env.example .env      # Windows: copy .env.example .env
+# 编辑 .env 后重启 npm start
+```
+
+---
+
+## 两种模式
+
+前端启动时探测 `/api/state`，自动选择模式，不会白屏。
+
+| | 在线模式（`npm start`） | 静态模式（GitHub Pages） |
+|---|---|---|
+| 浏览 / 搜索 / 筛选 / 排序 / 分页 | ✅ | ✅ |
+| CSV / JSON 导出、复制结果 | ✅ | ✅ |
+| 详情抽屉、分类词典、核验判定表 | ✅ | ✅ |
+| 轮换计算器、命令构造器、7 天去重 | ✅ | ✅（规则引擎同构） |
+| 合规闸门、配额审计 | ✅ | ✅ |
+| GitHub 三榜采集 | ✅ 实时 | ✅ 定时采集（方案 A） |
+| Agent 案例库采集 | ✅ 实时 | ✅ 定时采集（方案 A） |
+| 链接核验（真实打开 URL） | ✅ | ❌ 跨域限制 |
+| 写入期次 / 改设置 | ✅ | ❌ |
+| 运行 `last30days` 引擎 | ✅ | ❌ |
+
+静态模式的数据新鲜度显示在状态条「数据时效」，三种取值：`实时采集` / `N 分钟前 · 定时` / `历史快照`。
+
+---
+
+## 方案 A：让静态站点也有真实榜单
+
+GitHub Pages 不能跑 Node，但可以让 **GitHub Actions 定时采集**，把结果写成 `data/live.json` 提交回仓库再部署。
+
+`.github/workflows/collect.yml` 已就位，默认北京时间 **08:10 / 20:10** 各跑一次，也支持在 Actions 页面手动触发（可选只采三榜或只采案例库）。
+
+```yaml
+on:
+  schedule:
+    - cron: '10 0 * * *'    # 北京时间 08:10
+    - cron: '10 12 * * *'   # 北京时间 20:10
+```
+
+两个容易踩的坑，已经处理好了：
+
+1. **用 `GITHUB_TOKEN` 推送不会触发其他 workflow**（GitHub 防递归机制）。所以不能指望这次提交唤醒 `deploy.yml`，部署步骤直接写在 `collect.yml` 里。
+2. **采集失败不能把好数据冲掉**。脚本遇到抓取失败会沿用上一次成功的结果并标记 `carriedOver`，界面写明「沿用 N 小时前的数据」。
+
+本地想手动刷新这份数据：
+
+```bash
+npm run collect              # 三榜 + 案例库
+npm run collect:trending     # 只采三榜
+node tools/collect-static.js --only=agent-cases
+node tools/collect-static.js --dry-run     # 只看不写
+```
+
+---
+
+## 可选：接上 last30days 深度雷达
+
+引擎负责「雷达层」（每日跨平台热点）和「轮换层」（按星期深挖某类主题），需要单独一份 `last30days` 脚本和 Python 3.12+。
+
+在 `.env` 里填两项：
+
+```ini
+# 指向包含 skills/last30days 的目录
+LAST30DAYS_ROOT=D:/projects/OpenSkills
+# Python 不在 PATH 时填完整路径，留空会自动探测 python / py / python3
+PYTHON_BIN=C:/Python312/python.exe
+```
+
+重启 `npm start`，控制台「引擎运行」会从「未配置」变成「引擎就绪」，并显示实际解释器版本与脚本路径。
+
+配不上也不会坏：`/api/sync` 会把雷达层标记为「跳过」而不是「失败」，趋势榜和案例库照常采集。
+
+---
+
+## 目录结构
+
+```
+├── index.html                # 单页入口
+├── server.js                 # 零依赖 HTTP 服务：静态托管 + API
+├── lib/
+│   ├── config.js             # 配置解析（环境变量 > .env > 默认）
+│   ├── rules.js              # 规则引擎：11 类词典 / 轮换表 / 核验 / 去重 / 合规（同构）
+│   ├── store.js              # JSON 持久化：期次 / 资源 / 日志 / 设置
+│   └── collectors.js         # 真实采集：三榜 / 案例库 / 链接核验 / 引擎 spawn
+├── assets/
+│   ├── js/app.js             # 前端应用：双模式数据浏览 + 规则控制台
+│   └── css/style.css         # 双主题 / 响应式
+├── data/
+│   ├── digests.js            # 历史日报快照（种子数据，入库）
+│   ├── live.json             # 定时采集产物（Actions 或 npm run collect 生成）
+│   └── store.json            # 运行时数据（gitignored，首次启动自动生成）
+├── tools/
+│   ├── doctor.js             # 环境自检
+│   ├── reset.js              # 备份并重置本地数据
+│   ├── collect-static.js     # 方案 A 的采集脚本
+│   └── build_data.py         # 可选：把历史日报 HTML 解析成 digests.js
+└── .github/workflows/
+    ├── deploy.yml            # push 即部署 Pages
+    └── collect.yml           # 定时采集 + 提交 + 部署
+```
+
+---
+
+## 配置项
+
+全部可选，优先级：**环境变量 > `.env` > 内置默认**。
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `PORT` | `3000` | 服务端口，也可用 `node server.js --port 8080` |
+| `HOST` | `0.0.0.0` | 监听地址，只想本机访问填 `127.0.0.1` |
+| `LAST30DAYS_ROOT` | 空 | 含 `skills/last30days` 的目录，引擎用 |
+| `LAST30DAYS_ENGINE` | 空 | 直接指定 `last30days.py` 路径，优先级更高 |
+| `PYTHON_BIN` | 自动探测 | Python 解释器路径 |
+| `SAVE_DIR` | `data/last30days-out` | 引擎输出目录 |
+| `DATA_DIR` | `data` | 数据存储目录 |
+| `HTTP_TIMEOUT_MS` | `20000` | 单次抓取超时 |
+
+`npm run doctor -- --print-env` 会按当前机器生成一份 `.env` 草稿。
+
+---
 
 ## API
 
-| 方法 | 路径 | 说明 |
+在线模式下可用，全部返回 JSON。
+
+| 方法 | 路径 | 作用 |
 |---|---|---|
-| GET | `/api/state` | 站点状态、规则、期次列表 |
-| GET | `/api/rotation?date=` | 当天轮换类型与命令骨架 |
-| POST | `/api/command` | 生成 `last30days` 命令 |
-| POST | `/api/compliance` | 合规闸门判定 |
+| GET | `/api/state` | 规则 + 设置 + 期次列表 + 运行能力 |
+| GET | `/api/rotation?date=` | 某天的轮换类型与命令骨架 |
+| POST | `/api/command` | 构造 last30days 命令（自动处理 `EXCLUDE_SOURCES=x`） |
+| POST | `/api/compliance` | 合规闸门：违禁模式 / 高风险领域 |
 | POST | `/api/dedup` | 7 天去重检查 |
-| GET | `/api/audit` | 配额与核验审计 |
-| POST | `/api/verify` | 逐条链接核验 |
-| GET | `/api/trending` | GitHub 三榜（daily / weekly / monthly） |
-| GET | `/api/agent-cases` | `agentusecases.ai/new` 案例 |
-| POST | `/api/engine/run` | 运行本机 `last30days` 引擎 |
-| POST | `/api/sync` | 雷达层 + 三榜 + 案例库一次同步，结果写入期次 |
-| GET / POST / DELETE | `/api/issue` | 期次读取 / 新建 / 删除 |
-| POST / PATCH / DELETE | `/api/resource` | 资源条目增改删（写入前强制合规与去重） |
-| GET | `/api/export` | 导出 |
+| GET | `/api/audit?date=` | 配额审计：每类 ≥5 条、动态 8–12 条、核验分布 |
+| POST | `/api/verify` | 真实打开 URL，判定 PASS / GATED / FAIL |
+| GET | `/api/trending?period=` | GitHub 三榜 |
+| GET | `/api/agent-cases` | agentusecases.ai/new |
+| POST | `/api/engine/run` | 跑 last30days，返回解析结果 |
+| POST | `/api/sync` | 一键：雷达 + 三榜 + 案例库，失败如实降级 |
+| GET/POST/DELETE | `/api/issue` | 期次读写 |
+| POST/PATCH/DELETE | `/api/resource` | 资源增改删（写入前自动过合规 + 去重） |
+| GET | `/api/export?scope=&format=` | 导出 CSV / JSON |
+| GET | `/api/logs` | 运行日志与缺口 |
 
-## 目录
+---
 
-```
-index.html              入口页（单页应用）
-assets/css/style.css    样式（暗 / 浅主题、响应式）
-assets/js/app.js        前端应用：双通道 + 全部视图渲染
-lib/rules.js            规则引擎（同构）：词典 / 轮换 / 命令 / 去重 / 合规 / 审计
-lib/store.js            JSON 持久化：首次从 data/digests.js 播种
-lib/collectors.js       真实采集：三榜 / 案例库 / 链接核验 / 引擎 spawn
-server.js               零依赖 HTTP 服务：静态托管 + API
-data/digests.js         快照数据（由 tools/build_data.py 从日报 HTML 解析生成）
-tools/build_data.py     日报 HTML → 结构化快照
-digests/                历史日报 HTML 原件
-.github/workflows/      GitHub Pages 静态部署
-```
+## 内建的作业规则
 
-## 数据与降级
+这些不是文档里的说明，是可以调用的代码（`lib/rules.js`，前后端同构）：
 
-- 期次数据存于 `data/store.json`（运行时生成，不入仓；首次启动自动从 `data/digests.js` 播种）。
-- 引擎、榜单、案例库任一失败**不阻塞**其他环节：如实写入日志与 `gaps`，界面标注「部分降级」，**绝不虚构条目**。
-- 只有期次还没有人工编排内容时，同步才会把雷达层解析结果写入「领域动态」；纯人工期次不会被覆盖。
-- 榜单 star、互动数、赔率与案例效果均为核验时点快照，以页面当前显示为准。
+- **11 类领域动态词典**：trending / person / company / hiring / comparison / breaking / geopolitics / travel / learning / recommendations / general
+- **7 天轮换表**：周一 company+hiring、周二 person、周三 comparison+recommendations、周四 learning、周五 geopolitics+breaking、周六 travel、周日 trending 三步协议
+- **9 类资源口径**：telegram / discord / reddit / github / github_trending / academic / media / operators / agent_cases，每类 ≥5 条
+- **PASS / GATED / FAIL 判定**：FAIL 丢弃并回补，不写进输出
+- **7 天去重**：URL 标准化 + 名称匹配 + 历史期次窗口
+- **合规闸门**：盗版 / 破解 / 账号共享 / 付费墙绕过 / 网络访问规避一律拒绝；投资、医疗、法律、财税只作灵感参考
+- **两个技能的强制提示原文**完整保留在 `NOTICES`，页面底部展示
 
-## 已知限制
+---
 
-- GitHub Pages 只能跑静态快照：**采集、写入、引擎运行需要 `node server.js`**，或部署到支持单端口 HTTP 服务的平台。
-- 本机访问 `github.com/trending` 不稳定时会降级到快照榜单（界面会标注）。
-- `X` 源在本机不稳定：全局浅发现不查 X；带领域词的研究统一加 `EXCLUDE_SOURCES=x` 绕开。
+## 常见问题
 
-## 合规
+**端口被占用**
+`node server.js --port 3001`，或改 `.env` 里的 `PORT`。
 
-仅收录公开合法来源；不提供盗版、破解、账号共享、付费墙绕过或网络访问规避内容。
-涉投资 / 医疗 / 法律 / 财税等高风险领域只作灵感参考。
+**Node 版本太低**
+需要 18+（用到了全局 `fetch` 和 `AbortController`）。
+
+**引擎一直显示「未配置」**
+`LAST30DAYS_ROOT` 要指向包含 `skills/last30days` 的那层目录，不是 `skills` 也不是 `scripts`。跑 `npm run doctor` 能看到实际探测结果。
+
+**趋势榜只有几条 / 显示降级**
+`github.com/trending` 抓取失败时会退回快照，界面明确标注。网络波动、反爬、页面改版都会触发。`npm run doctor` 可确认当前网络能否访问。
+
+**GitHub Pages 上为什么不能采集**
+Pages 只托管静态文件。要真实采集，要么本地 `npm start`，要么靠 `collect.yml` 定时跑（方案 A）。
+
+**数据乱了想重来**
+`npm run reset`：先把 `store.json` 备份成 `store.backup-<时间戳>.json` 再删除，下次启动重新播种。
+
+---
+
+## 合规边界
+
+只收录公开合法来源。不提供盗版、破解、账号共享、付费墙绕过或网络访问规避内容。
+
+所有链接状态、star 数、榜单排名都是**核验时点的快照**，平台改版或下架后可能失效，界面统一标注「以页面当前显示为准」。
+
+Agent 案例里网友自述的收益，不背书为可复现结论。
+
+---
+
+## License
+
+MIT

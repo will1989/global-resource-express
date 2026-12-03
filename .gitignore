@@ -1,9 +1,24 @@
-# 项目记忆与本地数据，不进入仓库
+# 项目记忆与本地注意
 .workbuddy/
 
 # 浏览器自动化验证产物
 .playwright-cli/
 
+# 本地配置：每人一份，不进仓库
+.env
+.env.local
+
 # 运行时数据：首次启动自动从 data/digests.js 播种，无需入库
 data/store.json
 data/store.json.tmp
+data/store.backup-*.json
+data/store.corrupt-*.json
+
+# 引擎输出目录（可能很大）
+data/last30days-out/
+
+# 系统与编辑器噪音
+.DS_Store
+Thumbs.db
+node_modules/
+*.log

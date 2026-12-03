@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 /* 全球资源速递 · 应用服务
  * 零依赖 Node HTTP 服务：静态托管 + 功能 API。
- *   node server.js            默认 3000
- *   PORT=8080 node server.js  自定义端口
+ *
+ *   npm start                 默认 3000（读取 .env 里的 PORT / HOST）
+ *   node server.js --port 8080 临时换端口
+ *   PORT=8080 node server.js   环境变量优先
+ *
  * 部署到支持单端口 HTTP 的平台时监听 process.env.PORT 与 0.0.0.0。
  */
 'use strict';
@@ -11,13 +14,24 @@ const fs = require('fs');
 const path = require('path');
 const url = require('url');
 
+const config = require('./lib/config');
 const rules = require('./lib/rules');
 const store = require('./lib/store');
 const collectors = require('./lib/collectors');
 
+const CFG = config.get();
 const ROOT = __dirname;
-const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.env.HOST || '0.0.0.0';
+
+/* 端口优先级：命令行 --port > 环境变量 / .env > 默认 3000 */
+function cliPort() {
+  const i = process.argv.indexOf('--port');
+  if (i > -1 && process.argv[i + 1]) return Number(process.argv[i + 1]);
+  const inline = process.argv.find(a => a.startsWith('--port='));
+  if (inline) return Number(inline.split('=')[1]);
+  return 0;
+}
+const PORT = cliPort() || Number(process.env.PORT) || CFG.port || 3000;
+const HOST = process.env.HOST || CFG.host || '0.0.0.0';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
@@ -63,10 +77,13 @@ function serveStatic(req, res, pathname) {
 /* ================= 功能 API ================= */
 const api = {};
 
-/* 站点状态：规则 + 设置 + 期次列表 + 当前轮换 */
+/* 站点状态：规则 + 设置 + 期次列表 + 当前轮换 + 运行能力 */
 api['GET /api/state'] = async () => {
   const settings = store.getSettings();
   const today = new Date().toISOString().slice(0, 10);
+  // 有效环境 = 配置文件解析结果 + 用户手动覆盖（settings.env 默认空）
+  const envEff = Object.assign({}, config.publicEnv(), settings.env || {});
+
   return {
     ok: true,
     site: { name: '全球资源速递', en: 'GLOBAL RESOURCE EXPRESS', tagline: '每日领域动态雷达 · 9 类可核验资源清单', repo: 'https://github.com/will1989/global-resource-express' },
@@ -74,10 +91,29 @@ api['GET /api/state'] = async () => {
     rotation: rules.rotationFor(today),
     settings,
     issues: store.listIssues(),
+    capabilities: {
+      mode: 'online',
+      canWrite: true,
+      canCollect: true,
+      node: process.version,
+      dataDir: CFG.dataDir,
+      storeFile: CFG.storeFile,
+      configSources: CFG.sources,
+      envFile: CFG.envFileExists,
+      engineReady: CFG.engine.ready,
+      engine: {
+        script: CFG.engine.script || '',
+        python: CFG.engine.python,
+        pythonVersion: CFG.engine.pythonVersion,
+        ready: CFG.engine.ready
+      },
+      engineIssues: CFG.issues,
+      engineHints: CFG.hints
+    },
     rules: {
       taxonomy: rules.TAXONOMY, rotationTable: rules.ROTATION, weekdays: rules.WEEKDAYS,
       newsRules: rules.NEWS_RULES, categories: rules.CATEGORIES, params: rules.PARAMS,
-      boundaries: rules.BOUNDARIES, verify: rules.VERIFY, notices: rules.NOTICES, env: rules.ENV
+      boundaries: rules.BOUNDARIES, verify: rules.VERIFY, notices: rules.NOTICES, env: envEff
     }
   };
 };
@@ -135,18 +171,24 @@ api['GET /api/trending'] = async (q) => {
 /* Agent 案例库新增页 */
 api['GET /api/agent-cases'] = async () => ({ ok: true, ...await collectors.fetchAgentCases() });
 
-/* 运行本机 last30days 引擎（雷达 / 轮换） */
+/* 运行本机 last30days 引擎（雷达 / 轮换）
+ * 引擎可选：未配置时返回结构化指引（hint / issues），而不是 500。 */
 api['POST /api/engine/run'] = async (_q, body) => {
   const b = body || {};
   const mode = b.mode || 'radar';
   const settings = store.getSettings();
-  const env = Object.assign({}, settings.env, b.env || {});
+  const env = Object.assign({}, settings.env || {}, b.env || {});
   const result = await collectors.runEngine({ mode, subject: b.subject, label: b.label, env, python: b.python, companyName: b.companyName, withHiring: b.withHiring }, b.timeout || 120000);
+  const configured = result.reason !== 'engine_not_configured';
   const parsed = result.ok ? collectors.parseRadarOutput(result.stdout) : [];
   return {
-    ok: true, mode, engine: result,
+    ok: true, mode,
+    configured,
+    engineReady: configured,
+    engine: result,
     parsedCount: parsed.length,
     parsed: parsed.slice(0, 12),
+    hint: result.hint || (result.hints && result.hints.length ? result.hints.join('；') : null),
     degradation: result.ok ? null : `${rules.NEWS_RULES.degradation}｜本次失败原因：${result.error}`
   };
 };
@@ -163,9 +205,15 @@ api['POST /api/sync'] = async (_q, body) => {
 
   if (b.radar !== false) {
     const r = await collectors.runEngine({ mode: 'radar', env: settings.env }, b.radarTimeout || 90000);
-    radarParsed = r.ok ? collectors.parseRadarOutput(r.stdout) : [];
-    jobs.push({ key: 'radar', ok: r.ok, error: r.error, rawLength: r.rawLength, parsed: radarParsed.length });
-    logs.push(`${r.ok ? '✅' : '⚠️'} 雷达层 ${r.ok ? '成功' : '失败'}：${r.error || `原始输出 ${r.rawLength} 字符 · 解析 ${radarParsed.length} 条信号`}`);
+    if (r.reason === 'engine_not_configured') {
+      // 未配置引擎属于「功能未启用」，不是故障：跳过并说清怎么启用
+      jobs.push({ key: 'radar', ok: false, skipped: true, reason: r.reason, error: r.error });
+      logs.push(`ℹ️ 雷达层跳过：${r.error}；核心采集不受影响，配置 .env 后可启用`);
+    } else {
+      radarParsed = r.ok ? collectors.parseRadarOutput(r.stdout) : [];
+      jobs.push({ key: 'radar', ok: r.ok, error: r.error, rawLength: r.rawLength, parsed: radarParsed.length });
+      logs.push(`${r.ok ? '✅' : '⚠️'} 雷达层 ${r.ok ? '成功' : '失败'}：${r.error || `原始输出 ${r.rawLength} 字符 · 解析 ${radarParsed.length} 条信号`}`);
+    }
   }
   if (b.trending !== false) {
     const t = await api['GET /api/trending']({});
@@ -319,10 +367,33 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+server.on('error', (e) => {
+  if (e && e.code === 'EADDRINUSE') {
+    console.error(`\n端口 ${PORT} 已被占用。`);
+    console.error(`换一个端口再试：node server.js --port ${PORT + 1}`);
+    console.error(`或在 .env 里改 PORT=xxxx\n`);
+    process.exit(1);
+  }
+  console.error('服务启动失败：', e && e.message || e);
+  process.exit(1);
+});
+
 server.listen(PORT, HOST, () => {
-  console.log(`全球资源速递 · 服务已启动  http://localhost:${PORT}`);
-  console.log(`数据文件：${store.STORE_FILE}`);
-  console.log(`功能接口：${Object.keys(api).length} 个`);
+  const shown = HOST === '0.0.0.0' ? 'localhost' : HOST;
+  console.log('');
+  console.log('  全球资源速递 · Global Resource Express');
+  console.log('  ------------------------------------------------');
+  console.log(`  访问地址   http://${shown}:${PORT}`);
+  console.log(`  数据文件   ${CFG.storeFile}`);
+  console.log(`  配置文件   ${CFG.envFileExists ? '.env 已加载' : '无 .env（使用默认值，引擎未启用）'}`);
+  console.log(`  引擎状态   ${config.summaryLine()}`);
+  console.log(`  功能接口   ${Object.keys(api).length} 个`);
+  console.log('  ------------------------------------------------');
+  if (!CFG.engine.ready) {
+    console.log('  提示：核心功能（浏览 / 采集 / 核验 / 去重 / 合规）不需要引擎。');
+    console.log('        要用 last30days 深度雷达，复制 .env.example 为 .env 并按注释填写。');
+  }
+  console.log('');
 });
 
 module.exports = server;
