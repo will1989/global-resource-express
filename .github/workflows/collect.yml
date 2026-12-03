@@ -1,19 +1,24 @@
 name: Collect live data
 
 # 方案 A：定时把实时榜单采集下来，落成 data/live.json 提交回仓库，
-# 然后直接部署 Pages。这样静态站点也能展示「真榜」而不只是历史快照。
+# 然后直接部署 Pages。静态站点因此也能展示「真榜」而不只是历史快照。
 #
 # 为什么部署要写在同一个 workflow 里：
 #   用 GITHUB_TOKEN 推送产生的 push 事件**不会**再触发其他 workflow
 #   （GitHub 的防递归机制），所以不能指望 deploy.yml 被这次提交唤醒。
 #
-# 想改采集时间：改下面的 cron（UTC 时间，北京时间 = UTC+8）。
+# 为什么 Actions runner 抓 GitHub Trending 比家宽稳：
+#   runner 在 GitHub 自己的机房里，访问 github.com 走内网短路径；
+#   家庭宽带受运营商出口影响，会出现间歇性 fetch failed。
+#
+# 改采集时间：改下面的 cron（UTC 时间，北京时间 = UTC+8）。
 
 on:
   schedule:
-    # 北京时间 08:10 / 20:10
-    - cron: '10 0 * * *'
-    - cron: '10 12 * * *'
+    # 北京时间 08:00（UTC 00:00）
+    - cron: '0 0 * * *'
+    # 北京时间 20:00（UTC 12:00）
+    - cron: '0 12 * * *'
   workflow_dispatch:
     inputs:
       only:
@@ -25,6 +30,11 @@ on:
           - all
           - trending
           - agent-cases
+      force:
+        description: '内容未变也强制刷新时间戳'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -41,16 +51,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Collect trending + agent cases
         id: collect
-        run: node tools/collect-static.js --only=${{ github.event.inputs.only || 'all' }}
+        run: |
+          ARGS="--only=${{ github.event.inputs.only || 'all' }}"
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          node tools/collect-static.js $ARGS
 
       - name: Commit if changed
         id: commit
@@ -69,16 +82,16 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: .
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Summary
         run: |
@@ -90,6 +103,7 @@ jobs:
             const lines = [
               '| 项目 | 结果 |', '| --- | --- |',
               '| 生成时间 | ' + d.generatedAt + ' |',
+              '| 触发来源 | ' + (d.trigger || '-') + ' |',
               '| GitHub 三榜 | ' + s.periodsOk + '/' + s.periodsTotal + ' 可用 |',
               '| Agent 案例 | ' + (s.agentCases || 0) + ' 条 |',
               '| 新采集 / 沿用 | ' + (s.fresh || 0) + ' / ' + (s.carriedOver || 0) + ' |',

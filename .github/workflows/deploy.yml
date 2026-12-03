@@ -3,10 +3,16 @@ name: Deploy to GitHub Pages
 # 说明：GitHub Pages 只能托管静态文件，因此这里部署的是「静态快照」模式——
 # 可浏览、筛选、排序、导出与使用全部规则引擎功能，但采集 / 写入 / 引擎运行不可用。
 # 需要完整功能请本地或托管环境执行 `node server.js`（见 README）。
+#
+# 数据新鲜度由 collect.yml 负责：它每天定时采集并直接部署一次。
+# 本 workflow 只处理「代码有改动」时的重新发布。
 
 on:
   push:
     branches: [main]
+    # collect.yml 的数据提交会自带一次部署，这里跳过，避免同一次数据更新部署两遍
+    paths-ignore:
+      - 'data/live.json'
   workflow_dispatch:
 
 permissions:
@@ -24,16 +30,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: .
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

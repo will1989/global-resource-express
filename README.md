@@ -60,28 +60,42 @@ cp .env.example .env      # Windows: copy .env.example .env
 
 ## 方案 A：让静态站点也有真实榜单
 
-GitHub Pages 不能跑 Node，但可以让 **GitHub Actions 定时采集**，把结果写成 `data/live.json` 提交回仓库再部署。
+GitHub Pages 不能跑 Node，但可以让 **GitHub Actions 定时采集**，把结果写成 `data/live.json` 提交回仓库再部署。零成本、不需要任何第三方账号。
 
-`.github/workflows/collect.yml` 已就位，默认北京时间 **08:10 / 20:10** 各跑一次，也支持在 Actions 页面手动触发（可选只采三榜或只采案例库）。
+`.github/workflows/collect.yml` 已就位，默认北京时间 **08:00 / 20:00** 各跑一次：
 
 ```yaml
 on:
   schedule:
-    - cron: '10 0 * * *'    # 北京时间 08:10
-    - cron: '10 12 * * *'   # 北京时间 20:10
+    - cron: '0 0 * * *'    # 北京时间 08:00
+    - cron: '0 12 * * *'   # 北京时间 20:00
+  workflow_dispatch:       # 支持在 Actions 页面手动触发
 ```
 
-两个容易踩的坑，已经处理好了：
+手动触发时可选采集范围（`all` / `trending` / `agent-cases`），以及「内容未变也强制刷新」。也可以在 Actions 页面点 **Run workflow**。
 
-1. **用 `GITHUB_TOKEN` 推送不会触发其他 workflow**（GitHub 防递归机制）。所以不能指望这次提交唤醒 `deploy.yml`，部署步骤直接写在 `collect.yml` 里。
-2. **采集失败不能把好数据冲掉**。脚本遇到抓取失败会沿用上一次成功的结果并标记 `carriedOver`，界面写明「沿用 N 小时前的数据」。
+### Actions runner 抓 GitHub 比自己家宽稳
+
+runner 在 GitHub 自己的机房里，访问 `github.com` 走内网短路径。家庭宽带受运营商出口影响，`github.com/trending` 会间歇性 `fetch failed`——本机实测过多次，三榜会集体降级到快照；同一个脚本在 runner 上三榜 3/3 通过。
+
+### 三个已经踩平的坑
+
+1. **`GITHUB_TOKEN` 推送不会触发其他 workflow**（GitHub 防递归机制）。所以不能指望这次提交唤醒 `deploy.yml`，部署步骤必须写在 `collect.yml` 同一个 job 里。相应地，`deploy.yml` 用 `paths-ignore: data/live.json` 跳过数据提交，避免同一次更新部署两遍。
+2. **采集失败不能把好数据冲掉**。脚本遇到抓取失败会沿用上一次成功的结果并标记 `carriedOver`，界面写明「沿用 N 小时前的数据」。全失败且无历史数据时直接退出码 1，`live.json` 保持原样不动。
+3. **别让定时任务刷爆提交历史**。`generatedAt` / `fetchedAt` / `snapshot` 这类时间戳每次必然不同，如果照直写，一天 2 次就是 2 个只差时间戳的空提交。现在脚本会先算「实质内容指纹」（剔除时间戳、耗时、Node 版本），**内容没变就不写文件**——实测连续两次运行都正确跳过。需要强制刷新时间戳时用 `--force`。
+
+### 两个需要知道的运维事实
+
+- **schedule 不是精确的**。GitHub 的 cron 触发在高峰期会延迟数分钟到数十分钟，`08:00` 实际可能 08:17 才跑。这是平台行为，不是配置错误。
+- **仓库 60 天无活动时 scheduled workflow 会被自动停用**。本项目只要数据有变化就会产生提交，通常不会触发；如果确实被停用了，去 Actions 页面点一下 **Enable workflow** 即可恢复，或者手动跑一次。
 
 本地想手动刷新这份数据：
 
 ```bash
-npm run collect              # 三榜 + 案例库
+npm run collect              # 三榜 + 案例库（内容未变则跳过写入）
 npm run collect:trending     # 只采三榜
-node tools/collect-static.js --only=agent-cases
+npm run collect:cases        # 只采案例库
+npm run collect:force        # 强制刷新时间戳
 node tools/collect-static.js --dry-run     # 只看不写
 ```
 

@@ -27,7 +27,38 @@ const PERIOD_NAME = { daily: '日榜', weekly: '周榜', monthly: '月榜' };
 
 const ARGS = process.argv.slice(2);
 const DRY_RUN = ARGS.includes('--dry-run');
+const FORCE = ARGS.includes('--force');
 const ONLY = (ARGS.find(a => a.startsWith('--only=')) || '').split('=')[1] || 'all';
+
+/* 这些字段每次采集必然不同（时间戳 / 耗时 / Node 版本），
+ * 它们一变就写文件的话，每天 2 次定时任务会产生 2 个只差时间戳的提交，
+ * 把提交历史刷成一堆噪音。所以比较「实质内容」时先把它们扒掉。
+ * 注意 snapshot：采集器把 fetch 时刻写在这里（pick() 又拿它当 fetchedAt），
+ * 它也是时间戳而非内容，一并排除。 */
+const VOLATILE_KEYS = ['generatedAt', 'fetchedAt', 'lastAttemptAt', 'snapshot', 'tookMs', 'node'];
+
+function prune(value) {
+  if (Array.isArray(value)) return value.map(prune);
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const k of Object.keys(value).sort()) {
+      if (VOLATILE_KEYS.includes(k)) continue;
+      out[k] = prune(value[k]);
+    }
+    return out;
+  }
+  return value;
+}
+
+/* 实质内容指纹：忽略易变字段后的稳定序列化 */
+function fingerprint(data) {
+  if (!data) return null;
+  try {
+    return JSON.stringify(prune(data));
+  } catch (e) {
+    return null;
+  }
+}
 
 const ICON = { ok: '✓', warn: '!', fail: '✗', info: '·' };
 
@@ -188,6 +219,22 @@ async function main() {
     return 1;
   }
 
+  /* 去抖：实质内容（榜单条目、增星、案例、是否沿用）没变就不写文件。
+   * 好处是定时任务只在真有新数据时产生提交，提交历史保持可读；
+   * 代价是这种情况下列表时间戳不刷新——但那个时间本来就是「数据何时采集到」，
+   * 数据没变时继续显示旧时间反而更准确。需要强制刷新用 --force。 */
+  const prevFp = fingerprint(prev);
+  const nextFp = fingerprint(out);
+  const changed = prevFp !== nextFp;
+
+  if (!changed && !FORCE) {
+    console.log(`  ${ICON.info} 内容与上次一致，跳过写入（不产生提交）`);
+    console.log(`  ${ICON.info} 上次生成于 ${(prev.generatedAt || '').slice(0, 16).replace('T', ' ')}（${humanAge(prev.generatedAt)}）`);
+    console.log(`  ${ICON.info} 如需强制刷新时间戳：node tools/collect-static.js --force`);
+    console.log('');
+    return 0;
+  }
+
   /* 原子写：先写 .tmp 再 rename，避免 Actions 中途被杀留下半个 JSON */
   const tmp = OUT_FILE + '.tmp';
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
@@ -196,6 +243,9 @@ async function main() {
 
   const kb = (fs.statSync(OUT_FILE).size / 1024).toFixed(1);
   console.log(`  ${ICON.ok} 已写入 ${path.relative(CFG.root, OUT_FILE)}（${kb} KB）`);
+  if (prevFp === null) {
+    console.log(`  ${ICON.info} 首次生成，已建立内容基线`);
+  }
   if (out.summary.degraded) {
     console.log(`  ${ICON.warn} 部分数据为沿用上次结果，界面会自动标注数据时间`);
   }
