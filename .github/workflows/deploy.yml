@@ -36,9 +36,10 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        # 不要升到 v5：v5 内部改用 upload-artifact@v7，产出的 artifact
-        # deploy-pages v5 查不到（"Found 0 artifact(s)"），实测部署直接失败。
-        # v3 + deploy-pages@v4 是官方长期验证过的组合。
+        # 刻意停在 v3：upload-pages-artifact v4+ 内部改用 upload-artifact@v7，
+        # 产出的 artifact deploy-pages 查不到（"Found 0 artifact(s)"），部署直接失败。
+        # 实测 upload@v3 + deploy-pages@v5 可用，所以只升 deploy 这一侧，
+        # 代价是 upload-artifact@v4 会留一条 Node 20 弃用提示（仅提示，不影响部署）。
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
