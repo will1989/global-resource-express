@@ -23,7 +23,10 @@
     "collect": "node tools/collect-static.js",
     "collect:trending": "node tools/collect-static.js --only=trending",
     "collect:cases": "node tools/collect-static.js --only=agent-cases",
-    "collect:force": "node tools/collect-static.js --force"
+    "collect:force": "node tools/collect-static.js --force",
+    "collect:radar": "node tools/collect-radar.js",
+    "collect:radar:quick": "node tools/collect-radar.js --no-rotation",
+    "sync:vendor": "node tools/sync-vendor.js"
   },
   "dependencies": {},
   "devDependencies": {}

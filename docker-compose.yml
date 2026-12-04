@@ -1,0 +1,30 @@
+name: global-resource-express
+
+services:
+  app:
+    build: .
+    image: global-resource-express:local
+    ports:
+      # 宿主端口可改，容器内固定 3000（与 Dockerfile 的 PORT 一致）
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      HOST: 0.0.0.0
+      HTTP_TIMEOUT_MS: 25000
+      # 如需指向自己的 OpenSkills 副本，取消下面两行注释并挂载目录
+      # LAST30DAYS_ROOT: /opt/OpenSkills
+      # PYTHON_BIN: /usr/local/bin/python
+    volumes:
+      # 持久化 store.json；named volume 首次挂载会保留镜像内已有的
+      # digests.js / live.json / radar.json
+      - gre-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/api/state',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  gre-data:

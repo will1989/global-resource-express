@@ -1,0 +1,52 @@
+{
+  "id": "last30days",
+  "display_name": "近30天舆情研究",
+  "description": "跨平台研究任意主题最近 30 天的真实讨论：Reddit、X、YouTube、TikTok、Hacker News、Polymarket、GitHub、arXiv、Techmeme 与 Web；按赞同/点赞/赔率等真实互动评分并综合成带引用的简报。支持趋势发现（--discover）快速扫出各平台正在爆发的话题，适合每日资讯与领域动态监控。上游：mvanhorn/last30days-skill v4.3.2（MIT）。",
+  "version": "4.3.2",
+  "tags": [
+    "舆情研究",
+    "趋势发现",
+    "每日资讯",
+    "Reddit",
+    "X",
+    "Hacker News",
+    "Polymarket",
+    "GitHub",
+    "领域动态"
+  ],
+  "triggers": [
+    "最近30天大家怎么看",
+    "某主题近期动态",
+    "趋势发现",
+    "什么正在爆发",
+    "领域动态",
+    "跨平台舆情",
+    "竞品近期动作",
+    "last30days"
+  ],
+  "entry": "SKILL.md",
+  "references": [
+    "references/agent-mode.md",
+    "references/category-peers.md",
+    "references/comparison.md",
+    "references/competitors.md",
+    "references/discovery.md",
+    "references/followups.md",
+    "references/grok-bot-x.md",
+    "references/hiring-signals.md",
+    "references/library-queue.md",
+    "references/patent-signals.md",
+    "references/recommendations.md",
+    "references/reddit-session.md",
+    "references/research-runbook.md",
+    "references/runtime.md",
+    "references/save-html-brief.md",
+    "references/setup-wizard.md",
+    "references/synthesis.md"
+  ],
+  "allow_implicit_invocation": true,
+  "language": "zh-CN",
+  "upstream": "https://github.com/mvanhorn/last30days-skill",
+  "license": "MIT",
+  "updated": "2026-11-19"
+}

@@ -4,9 +4,10 @@
 
 不是静态归档页，也不是定时任务：规则被编码成可执行的前后端代码，数据能真实采集，检查项能真的跑。订阅与邮件已明确不在范围内。
 
-- **零依赖**：没有 `node_modules`，不需要 `npm install`
-- **双模式**：本地起服务是全功能，部署到 GitHub Pages 是只读 + 全部规则引擎
-- **可选引擎**：接上 `last30days` 就能跑深度雷达；不接也能用全部核心功能
+- **零依赖**：没有 `node_modules`，不需要 `npm install`；Python 侧也是纯标准库
+- **双模式**：本地 / 容器起服务是全功能，GitHub Pages 是只读 + 全部规则引擎
+- **开箱即跑引擎**：仓库内置 MIT 许可的 `last30days v4.3.2`，clone 下来不配 `.env` 也能跑雷达层与轮换层
+- **云端两条路**：Actions 每天定时在云端跑引擎（零成本），或部署容器镜像获得「点按钮即时运行」的完整在线服务
 
 ---
 
@@ -18,7 +19,7 @@ cd global-resource-express
 npm start
 ```
 
-打开 <http://localhost:3000>。首次启动会自动从 `data/digests.js` 播种一期历史数据，站点不会空白。
+打开 <http://localhost:3000>。首次启动会自动从 `data/digests.js` 播种一期历史数据，站点不会空白；`lib/config.js` 也会自动发现内置的 `vendor/last30days`，控制台「引擎运行」直接就是就绪状态。
 
 想先确认环境是否就绪：
 
@@ -26,7 +27,7 @@ npm start
 npm run doctor
 ```
 
-它会检查 Node 版本、数据文件、端口占用、Python 与引擎、三个数据源的可达性，并给出结论。**引擎未配置只会提示，不算失败**——核心功能不依赖它。
+它会检查 Node 版本、数据文件、端口占用、Python 与引擎、三个数据源的可达性，并给出结论。**不配 `.env` 也能全部通过**——引擎已随仓库打包；`.env` 只在你想指向自己更新的副本时才需要。
 
 需要自定义（端口、引擎路径、数据目录）：
 
@@ -52,9 +53,12 @@ cp .env.example .env      # Windows: copy .env.example .env
 | Agent 案例库采集 | ✅ 实时 | ✅ 定时采集（方案 A） |
 | 链接核验（真实打开 URL） | ✅ | ❌ 跨域限制 |
 | 写入期次 / 改设置 | ✅ | ❌ |
-| 运行 `last30days` 引擎 | ✅ | ❌ |
+| 运行 `last30days` 引擎 | ✅ 即时 | ✅ 云端定时（Actions 产出 `radar.json`） |
+| 查看引擎产出的领域动态 | ✅ | ✅（状态条标「云端引擎」） |
 
-静态模式的数据新鲜度显示在状态条「数据时效」，三种取值：`实时采集` / `N 分钟前 · 定时` / `历史快照`。
+静态模式的数据新鲜度显示在状态条「数据时效」，四种取值：`实时采集` / `N 分钟前 · 云端引擎` / `N 分钟前 · 定时` / `历史快照`。
+
+> **静态模式不能「点按钮即时跑引擎」**——那需要后端进程。要么 Actions 每天定时在云端跑好并发布结果，要么部署 `Dockerfile` 得到完整在线服务。
 
 ---
 
@@ -101,22 +105,66 @@ node tools/collect-static.js --dry-run     # 只看不写
 
 ---
 
-## 可选：接上 last30days 深度雷达
+## 内置 last30days 引擎（已打包整套环境）
 
-引擎负责「雷达层」（每日跨平台热点）和「轮换层」（按星期深挖某类主题），需要单独一份 `last30days` 脚本和 Python 3.12+。
+引擎负责「雷达层」（每日跨平台热点）和「轮换层」（按星期深挖某类主题）。**仓库已内置完整副本**：
 
-在 `.env` 里填两项：
+- 位置：`vendor/last30days/`（v4.3.2，186 文件 / 4.4 MB，**MIT**，版权 © 2026 Matt Van Horn）
+- 许可与来源说明见 [`vendor/README.md`](vendor/README.md)，`LICENSE` 随副本保留，请勿删除
+- 零第三方 Python 依赖，只需 Python 3.12+
+- Reddit / HN / Polymarket / GitHub / Web 免密钥；X 统一用 `EXCLUDE_SOURCES=x` 绕开
+
+`lib/config.js` 的定位优先级：`LAST30DAYS_ENGINE` > `LAST30DAYS_ROOT` > **内置副本**。也就是默认零配置，想升级才覆盖：
 
 ```ini
-# 指向包含 skills/last30days 的目录
+# .env（可选）
 LAST30DAYS_ROOT=D:/projects/OpenSkills
-# Python 不在 PATH 时填完整路径，留空会自动探测 python / py / python3
 PYTHON_BIN=C:/Python312/python.exe
 ```
 
-重启 `npm start`，控制台「引擎运行」会从「未配置」变成「引擎就绪」，并显示实际解释器版本与脚本路径。
+```bash
+npm run sync:vendor -- --from "D:/projects/OpenSkills/skills/last30days"  # 升级内置副本
+node tools/sync-vendor.js --check --from "D:/projects/OpenSkills/skills/last30days"
+```
 
-配不上也不会坏：`/api/sync` 会把雷达层标记为「跳过」而不是「失败」，趋势榜和案例库照常采集。
+手动跑一次引擎：
+
+```bash
+npm run collect:radar          # 雷达层 + 当天轮换层 → data/radar.json
+npm run collect:radar:quick    # 只跑雷达层（约 12s）
+node tools/collect-radar.js --date=2026-12-06   # 指定轮换日，可测周日三步协议的降级分支
+```
+
+轮换层的深挖对象取自**当天雷达的真实话题**，不硬编冷门对象；结果只留原始摘录，不强行解析成动态条目（避免把主题研究编造成动态）。周日三步协议需要 host-judged 临时文件，云端自动流程跳过并如实标注。任一命令失败都不阻塞，沿用上次成功数据并标 `carriedOver`。
+
+### 云端方式一：Actions 定时跑（零成本）
+
+`collect.yml` 每天 **08:00 / 20:00** 在 GitHub runner 上用 `setup-python@v6` 装 Python 3.12，跑 `tools/collect-radar.js`，把 `data/radar.json` 与榜单数据一起提交并部署。引擎步骤是 `continue-on-error`——挂了也照常发布榜单，符合规格「任一 last30days 命令失败不阻塞任务」的要求。
+
+静态页面优先读 `data/radar.json`：状态条显示「静态 · 云端引擎」、数据时效「N 分钟前 · 云端引擎」，领域动态板块标注 `last30days v4.3.2` 与当天轮换类型；控制台「引擎运行」会列出雷达条数、轮换层成功率、数据源与降级说明。
+
+### 云端方式二：容器部署（在线即时运行）
+
+GitHub Pages 不能即时触发引擎。想要「打开网页点『运行引擎』就在云端真跑」，部署容器镜像：
+
+```bash
+docker compose up -d --build
+# 或自己构建
+docker build -t global-resource-express .
+docker run -d -p 3000:3000 -e PORT=3000 global-resource-express
+```
+
+镜像用多阶段构建把 Node 22 二进制搬进 `python:3.12-slim`，一个容器同时具备 HTTP 服务与 Python 引擎；不设任何 `LAST30DAYS_*`，让配置层自动发现 `/app/vendor/last30days`。`PORT` 由平台注入时自动识别（Render / Railway / Fly.io / Zeabur / 自建均可）。
+
+`.github/workflows/docker.yml` 会在 runner 上真实 `docker build`、启动容器、断言 `engineReady=true`，并**在容器内 POST 一次 `/api/engine/run`** 验证雷达层真的能出结果——本机没装 Docker 也能靠它守住这份承诺。
+
+| | Actions 定时 | 容器部署 |
+|---|---|---|
+| 成本 | 免费，无需第三方账号 | 需要容器平台 |
+| 引擎触发 | 每天 2 次自动 | 点按钮即时 |
+| 静态 Pages 可用 | ✅ 读 `radar.json` | 需另配 |
+| 写期次 / 改设置 | ❌ | ✅ |
+| 需要 `last30days` 配置 | ❌ 内置 | ❌ 内置 |
 
 ---
 
@@ -135,16 +183,27 @@ PYTHON_BIN=C:/Python312/python.exe
 │   └── css/style.css         # 双主题 / 响应式
 ├── data/
 │   ├── digests.js            # 历史日报快照（种子数据，入库）
-│   ├── live.json             # 定时采集产物（Actions 或 npm run collect 生成）
+│   ├── live.json             # 定时采集产物：三榜 + 案例库（入库）
+│   ├── radar.json            # 云端引擎产物：雷达层动态 + 轮换记录（入库）
 │   └── store.json            # 运行时数据（gitignored，首次启动自动生成）
+├── vendor/
+│   ├── README.md             # 打包说明、许可、升级方式
+│   └── last30days/           # 内置引擎完整副本（MIT，LICENSE 随附）
 ├── tools/
 │   ├── doctor.js             # 环境自检
 │   ├── reset.js              # 备份并重置本地数据
-│   ├── collect-static.js     # 方案 A 的采集脚本
+│   ├── collect-static.js     # 三榜 + 案例库采集 → live.json
+│   ├── collect-radar.js      # 云端 last30days 引擎 → radar.json
+│   ├── sync-vendor.js        # 升级内置引擎副本
 │   └── build_data.py         # 可选：把历史日报 HTML 解析成 digests.js
+├── Dockerfile                # Node 22 + Python 3.12 + 内置引擎的完整镜像
+├── docker-compose.yml        # 一键起在线服务
+├── .dockerignore
+├── .gitattributes            # 锁定 LF，避免 Windows CRLF 破坏 Linux 上的 Python
 └── .github/workflows/
-    ├── deploy.yml            # push 即部署 Pages
-    └── collect.yml           # 定时采集 + 提交 + 部署
+    ├── deploy.yml            # push 即部署 Pages（忽略纯数据提交）
+    ├── collect.yml           # 定时采集 + 云端引擎 + 提交 + 部署
+    └── docker.yml            # 云端真实构建镜像并冒烟测试引擎
 ```
 
 ---
@@ -240,4 +299,6 @@ Agent 案例里网友自述的收益，不背书为可复现结论。
 
 ## License
 
-MIT
+本项目：MIT（见根目录 `LICENSE`）。
+
+内置依赖 `vendor/last30days/`：MIT，版权 © 2026 Matt Van Horn，上游 [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) v4.3.2。其 `LICENSE` 已随副本保留，许可与升级说明见 [`vendor/README.md`](vendor/README.md)。该副本未经功能性修改，仅排除缓存文件。

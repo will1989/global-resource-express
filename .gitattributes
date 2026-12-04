@@ -1,0 +1,11 @@
+# last30days 是 Python + Markdown 源码，统一 LF。
+# 否则 Windows 提交后变成 CRLF，Linux runner 上 shebang / 语法会出问题。
+vendor/last30days/** text eol=lf
+
+# 仓库自身脚本也保持 LF
+*.js   text eol=lf
+*.css  text eol=lf
+*.json text eol=lf
+*.yml  text eol=lf
+*.md   text eol=lf
+*.sh   text eol=lf

@@ -83,7 +83,7 @@ function checkConfig() {
     const used = Object.keys(CFG.sources).filter(k => CFG.sources[k] === '.env');
     G.add('配置', OK, '.env 已加载', used.length ? '来自 .env：' + used.join(', ') : '.env 存在但未设置有效项');
   } else {
-    G.add('配置', WARN, '未找到 .env', '使用默认值；复制 .env.example 为 .env 可启用深度雷达引擎');
+    G.add('配置', INFO, '未找到 .env', '零配置即可运行：引擎使用仓库内置副本，其余使用默认值');
   }
   const fromShell = Object.keys(CFG.sources).filter(k => CFG.sources[k] === 'shell');
   if (fromShell.length) G.add('配置', INFO, '环境变量覆盖', fromShell.join(', '));
@@ -94,7 +94,7 @@ function checkConfig() {
 function checkEngine() {
   const e = CFG.engine;
   if (e.ready) {
-    G.add('引擎', OK, 'last30days 可用', e.script);
+    G.add('引擎', OK, 'last30days 可用', (e.source === 'bundled' ? '内置打包 · ' : '外部配置 · ') + e.script);
     G.add('引擎', OK, 'Python', `${e.pythonVersion || '?'} · ${e.python}`);
   } else {
     for (const issue of CFG.issues) G.add('引擎', WARN, '未就绪', issue);

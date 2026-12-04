@@ -13,6 +13,7 @@ on:
     # collect.yml 的数据提交会自带一次部署，这里跳过，避免同一次数据更新部署两遍
     paths-ignore:
       - 'data/live.json'
+      - 'data/radar.json'
   workflow_dispatch:
 
 permissions:

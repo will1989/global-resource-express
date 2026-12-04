@@ -15,6 +15,8 @@
     caps: null,          // 在线模式：后端下发的运行能力（引擎是否就绪等）
     live: null,          // 静态模式：定时采集产物 data/live.json
     liveState: 'none',   // none | loaded | missing
+    radar: null,         // 静态模式：云端 last30days 引擎产物 data/radar.json
+    radarState: 'none',  // none | loaded | missing
     board: 'resources', page: 1, perPage: 50,
     cat: 'all', status: 'all', layer: 'all', taxonomy: 'all', q: '',
     sort: 'default', trendPeriod: 'daily', trendData: null, casesData: null,
@@ -80,9 +82,41 @@
       .catch(function () {
         state.online = false;
         state.rules = localRules(); state.issue = localIssue();
-        // 静态模式：优先用 GitHub Actions 定时采集的 live.json，读不到才退回历史快照
-        return loadLive().then(function () { setServerStatus(false); renderAll(); });
+        // 静态模式：Actions 定时采集的 live.json + 云端引擎跑出的 radar.json
+        return Promise.all([loadLive(), loadRadar()]).then(function () {
+          applyCloudIssue();
+          setServerStatus(false);
+          renderAll();
+        });
       });
+  }
+
+  /* 云端引擎产物：data/radar.json（由 tools/collect-radar.js 或 Actions 生成） */
+  function loadRadar() {
+    return fetch('data/radar.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d || !d.news || !d.news.length) throw new Error('内容为空');
+        state.radar = d; state.radarState = 'loaded';
+        return d;
+      })
+      .catch(function () { state.radar = null; state.radarState = 'missing'; return null; });
+  }
+
+  /* 静态模式：把云端引擎真实跑出来的动态作为当期领域动态，
+   * 保留快照里的资源清单 / 强制提示 / 检索式等其余内容。 */
+  function applyCloudIssue() {
+    var r = state.radar;
+    if (!r || !state.issue) return;
+    var merged = {};
+    for (var k in state.issue) { if (Object.prototype.hasOwnProperty.call(state.issue, k)) merged[k] = state.issue[k]; }
+    merged.date = r.date || merged.date;
+    merged.rotation = (r.rotation && r.rotation.label) || merged.rotation;
+    merged.news = r.news;
+    merged.syncedAt = r.generatedAt;
+    merged.status = (r.summary && r.summary.degraded) ? 'degraded' : 'cloud';
+    merged.cloudEngine = r.engine;
+    state.issue = merged;
   }
 
   /* 定时采集产物：data/live.json（由 tools/collect-static.js 或 Actions 生成） */
@@ -152,6 +186,10 @@
     if (on) {
       txt = '已同步 · 在线';
       title = '后端已连接：可刷新同步、真实采集、写入期次、运行本机引擎';
+    } else if (state.radar && state.radar.news && state.radar.news.length) {
+      txt = '静态 · 云端引擎';
+      title = '领域动态由 GitHub Actions 在云端跑 last30days ' + ((state.radar.engine && state.radar.engine.version) || '') +
+        ' 产出（' + fmtDate(state.radar.generatedAt) + '）；即时运行引擎需 node server.js 或容器部署';
     } else if (state.live && state.live.generatedAt) {
       txt = '静态 · 定时采集';
       title = '数据来自 GitHub Actions 定时采集（' + fmtDate(state.live.generatedAt) + '）；采集与写入需启动 node server.js';
@@ -196,11 +234,16 @@
     var i = state.issue || {}, ru = state.rules || {};
     var rot = R ? R.rotationFor(i.date || shortDate()) : null;
 
-    /* 数据时效：区分「实时」「定时采集」「历史快照」三种可信度 */
+    var cloud = !state.online && state.radar && state.radar.news && state.radar.news.length;
+
+    /* 数据时效：区分「实时」「云端引擎」「定时采集」「历史快照」四种可信度 */
     var freshness, modeText;
     if (state.online) {
       freshness = '实时采集';
       modeText = '在线 · 可采集';
+    } else if (cloud) {
+      freshness = agoText(state.radar.generatedAt) + ' · 云端引擎';
+      modeText = '静态 · 云端引擎';
     } else if (state.live && state.live.generatedAt) {
       freshness = agoText(state.live.generatedAt) + ' · 定时';
       modeText = '静态 · 定时数据';
@@ -209,11 +252,15 @@
       modeText = '静态 · 只读';
     }
 
+    var statusText = i.status === 'degraded' ? '部分降级'
+      : i.status === 'cloud' ? '云端引擎产出'
+      : i.status === 'snapshot' || i.status === 'seeded' ? '最新快照' : '已同步';
+
     var items = [
       ['当前期次', esc(i.date || shortDate())],
-      ['数据状态', i.status === 'degraded' ? '部分降级' : i.status === 'snapshot' || i.status === 'seeded' ? '最新快照' : '已同步'],
+      ['数据状态', esc(statusText)],
       ['结果数量', String((i.resources || []).length + (i.news || []).length) + ' 项'],
-      ['当天轮换', esc(rot ? rot.rotation.label : i.rotation || '—')],
+      ['当天轮换', esc(cloud && state.radar.rotation ? state.radar.rotation.label : (rot ? rot.rotation.label : i.rotation || '—'))],
       ['数据时效', esc(freshness)],
       ['运行模式', esc(modeText)]
     ];
@@ -343,6 +390,11 @@
     var start = (state.page - 1) * state.perPage, shown = rows.slice(start, start + state.perPage);
 
     var boardLabel = { resources: '9 类可核验资源清单', news: '今日领域动态（雷达 + 轮换）', trending: 'GitHub 趋势仓库 · 按窗口增速排名', cases: 'AI 智能体真实案例库' }[b];
+    if (b === 'news' && !state.online && state.radar && state.radar.news && state.radar.news.length) {
+      var rr = state.radar;
+      boardLabel = '今日领域动态 · 云端 last30days v' + esc((rr.engine && rr.engine.version) || '4.3.2') +
+        '（' + esc((rr.rotation && rr.rotation.weekday) || '') + ' ' + esc((rr.rotation && rr.rotation.label) || '') + '）';
+    }
     $('#resultHead').innerHTML = '<div class="result-title"><h3>' + boardLabel + '</h3><span class="cnt">' + total + ' 项 · 第 ' + state.page + '/' + pages + ' 页</span></div>' +
       '<div class="export-bar">' +
         '<button class="btn xs" data-export="csv">CSV</button>' +
@@ -602,12 +654,35 @@
     var card = '';
 
     if (!state.online) {
-      card = '<div class="engine-status">' +
-        '<b>静态模式：引擎不可用</b>' +
-        '<p>引擎要在你自己的机器上跑 Python，静态托管的环境没有后端。在本仓库根目录执行：</p>' +
-        '<pre class="cmd-pre">npm start</pre>' +
-        '<p>配好 <code>.env</code> 后刷新本页即可运行。命令骨架可先在「命令构造器」生成并复制。</p>' +
-        '</div>';
+      var cr = state.radar;
+      if (cr && cr.news && cr.news.length) {
+        var s = cr.summary || {}, eng = cr.engine || {}, rotn = cr.rotation || {};
+        card = '<div class="engine-status ok cloud">' +
+          '<b>云端引擎已产出 · last30days v' + esc(eng.version || '4.3.2') + '</b>' +
+          '<p>' + esc(rotn.weekday || '') + ' · ' + esc(rotn.label || '') + ' · ' + esc(agoText(cr.generatedAt)) +
+          ' 由 GitHub Actions 在云端真实运行（' + esc(eng.bundled ? '仓库内置副本' : '外部配置') +
+          ' · Python ' + esc(eng.python || '?') + ' · MIT）</p>' +
+          '<ul class="out-list">' +
+          '<li>雷达层：' + esc((cr.radar && cr.radar.count) || 0) + ' 条话题 · 数据源 ' + esc((cr.radar && cr.radar.feeds) || '—') + '（已排除 X）</li>' +
+          '<li>轮换层：' + esc(s.rotationOk || 0) + '/' + esc(s.rotationCount || 0) + ' 条成功' +
+            ((cr.rotationRuns || []).length
+              ? '：' + cr.rotationRuns.map(function (x) { return esc((x.subject || '').slice(0, 30)) + (x.ok ? ' ✓' : ' ⚠'); }).join('、')
+              : '') + '</li>' +
+          '<li>领域动态：' + esc(s.newsCount || 0) + ' 条，已展示在「数据浏览 → 今日领域动态」</li>' +
+          (s.degraded ? '<li>降级：' + esc(cr.degradation || '部分降级') + '</li>' : '') +
+          '</ul>' +
+          ((cr.notes || []).length ? '<p class="console-note">' + cr.notes.map(function (n) { return esc(n); }).join('<br>') + '</p>' : '') +
+          '<p>本页为静态托管，不能即时触发引擎；每天 08:00 / 20:00 会在云端自动重跑。' +
+          '想点「运行引擎」即时执行，请本地 <code>npm start</code> 或部署 <code>Dockerfile</code> 到容器平台。</p>' +
+          '</div>';
+      } else {
+        card = '<div class="engine-status">' +
+          '<b>静态模式：引擎不可用</b>' +
+          '<p>引擎需要 Python 3.12+；静态托管没有后端。仓库已内置 last30days v4.3.2，在本仓库根目录执行：</p>' +
+          '<pre class="cmd-pre">npm start</pre>' +
+          '<p>无需配置 .env 即可运行（自动使用内置副本）。命令骨架也可在「命令构造器」生成并复制。</p>' +
+          '</div>';
+      }
     } else if (!ready) {
       card = '<div class="engine-status warn">' +
         '<b>引擎未配置 · 不影响其他功能</b>' +

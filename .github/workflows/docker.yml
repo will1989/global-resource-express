@@ -1,0 +1,97 @@
+name: Verify Docker image
+
+# 本机可能没有 Docker，但 GitHub runner 自带。
+# 这个 workflow 真实构建镜像、启动容器、检查引擎就绪，并在容器里跑一次雷达层，
+# 确保「部署到任何容器平台就能即时运行引擎」不是纸面承诺。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - '.dockerignore'
+      - 'package.json'
+      - 'server.js'
+      - 'lib/**'
+      - 'vendor/last30days/scripts/**'
+      - '.github/workflows/docker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t global-resource-express:ci .
+
+      - name: Start container
+        run: |
+          docker run -d --name gre-smoke -p 3099:3000 \
+            -e PORT=3000 -e HOST=0.0.0.0 \
+            global-resource-express:ci
+
+      - name: Wait for API
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3099/api/state > /tmp/state.json 2>/dev/null; then
+              echo "API ready after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::API 未在 40s 内就绪"
+          docker logs gre-smoke
+          exit 1
+
+      - name: Assert engine is bundled and ready
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open('/tmp/state.json'))
+          caps = d.get('capabilities', {})
+          env = (d.get('rules') or {}).get('env', {})
+          print('mode       :', caps.get('mode'))
+          print('engineReady:', caps.get('engineReady'))
+          print('source     :', env.get('source'))
+          print('script     :', (caps.get('engine') or {}).get('script'))
+          assert caps.get('mode') == 'online', '容器应以在线模式启动'
+          assert caps.get('engineReady') is True, '内置引擎应自动就绪'
+          assert env.get('source') == 'bundled', '应使用 vendor 内置副本'
+          assert '/app/vendor/last30days/' in (caps.get('engine') or {}).get('script', ''), '脚本应指向容器内 vendor'
+          PY
+
+      - name: Run radar engine inside the container
+        # 终极验证：容器内 spawn Python 跑 last30days，产出真实话题
+        run: |
+          curl -fsS --max-time 180 -X POST \
+            -H 'Content-Type: application/json' \
+            -d '{"mode":"radar","timeout":120000}' \
+            http://127.0.0.1:3099/api/engine/run > /tmp/engine.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open('/tmp/engine.json'))
+          e = d.get('engine', {})
+          print('ok         :', e.get('ok'))
+          print('exitCode   :', e.get('exitCode'))
+          print('rawLength  :', e.get('rawLength'))
+          print('parsedCount:', d.get('parsedCount'))
+          print('error      :', e.get('error'))
+          assert e.get('ok') is True, '容器内雷达层应成功'
+          assert d.get('parsedCount', 0) > 0, '应解析出真实话题'
+          PY
+
+      - name: Container logs
+        if: always()
+        run: docker logs gre-smoke 2>&1 | tail -20
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f gre-smoke || true

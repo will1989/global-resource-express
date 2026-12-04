@@ -35,6 +35,11 @@ on:
         required: false
         default: false
         type: boolean
+      radar:
+        description: '同时运行云端 last30days 引擎（关闭可只调试榜单）'
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -58,6 +63,12 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup Python
+        # last30days v4.3.2 要求 3.12+，且零第三方依赖，不需要 pip install
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
       - name: Collect trending + agent cases
         id: collect
         run: |
@@ -65,18 +76,41 @@ jobs:
           if [ "${{ github.event.inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
           node tools/collect-static.js $ARGS
 
+      - name: Collect radar via bundled last30days
+        id: radar
+        if: ${{ github.event.inputs.radar != 'false' }}
+        # 规格要求「任一 last30days 命令失败不阻塞任务」：引擎挂了也要让榜单数据照常部署。
+        # 脚本自身已有降级（沿用上次成功数据、carriedOver 标记），这里再兜一层。
+        continue-on-error: true
+        env:
+          # 干净 runner 上没有本机 .env，config.js 会自动发现 vendor/last30days
+          SETUP_COMPLETE: 'true'
+          BROWSER_CONSENT: 'false'
+          FROM_BROWSER: 'off'
+        run: |
+          ARGS=""
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          node tools/collect-radar.js $ARGS
+
       - name: Commit if changed
         id: commit
         run: |
-          git add data/live.json
-          if git diff --cached --quiet -- data/live.json; then
+          git add data/live.json data/radar.json
+          if git diff --cached --quiet -- data/live.json data/radar.json; then
             echo "数据无变化，跳过提交"
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          SUMMARY=$(node -e "const d=require('./data/live.json');const s=d.summary||{};console.log('三榜 '+s.periodsOk+'/'+s.periodsTotal+' · 案例 '+(s.agentCases||0)+' 条')")
+          SUMMARY=$(node -e "
+            const fs=require('fs');
+            const live=JSON.parse(fs.readFileSync('data/live.json','utf8'));
+            const s=live.summary||{};
+            let radar='引擎未产出';
+            try{const r=JSON.parse(fs.readFileSync('data/radar.json','utf8'));radar='雷达 '+r.summary.radarCount+' 条 · 轮换 '+r.summary.rotationOk+'/'+r.summary.rotationCount;}catch(e){}
+            console.log('三榜 '+s.periodsOk+'/'+s.periodsTotal+' · 案例 '+(s.agentCases||0)+' 条 · '+radar);
+          ")
           git commit -m "chore(data): refresh live snapshot — ${SUMMARY}"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -111,6 +145,27 @@ jobs:
               '| Agent 案例 | ' + (s.agentCases || 0) + ' 条 |',
               '| 新采集 / 沿用 | ' + (s.fresh || 0) + ' / ' + (s.carriedOver || 0) + ' |',
               '| 是否有提交 | ${{ steps.commit.outputs.changed }} |'
+            ];
+            console.log(lines.join('\n'));
+          " >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### 云端 last30days 引擎" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          node -e "
+            const fs = require('fs');
+            let r;
+            try { r = JSON.parse(fs.readFileSync('data/radar.json', 'utf8')); } catch (e) { console.log('本次未产出引擎数据'); process.exit(0); }
+            const s = r.summary || {};
+            const lines = [
+              '| 项目 | 结果 |', '| --- | --- |',
+              '| 引擎 | ' + r.engine.version + ' · ' + (r.engine.bundled ? '仓库内置' : '外部配置') + ' · Python ' + r.engine.python + ' |',
+              '| 生成时间 | ' + r.generatedAt + ' |',
+              '| 当天轮换 | ' + r.rotation.weekday + ' · ' + r.rotation.label + ' |',
+              '| 数据源 | ' + (r.radar.feeds || '-') + '（已排除 X） |',
+              '| 雷达层 | ' + (s.radarCount || 0) + ' 条 |',
+              '| 轮换层 | ' + (s.rotationOk || 0) + '/' + (s.rotationCount || 0) + ' 成功 |',
+              '| 领域动态 | ' + (s.newsCount || 0) + ' 条 |',
+              '| 降级 | ' + (s.degraded ? '是 — ' + (r.degradation || '部分降级') : '否') + ' |'
             ];
             console.log(lines.join('\n'));
           " >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,28 @@
+# 版本控制与 CI
+.git/
+.github/
+.workbuddy/
+.playwright-cli/
+
+# 本机配置：绝不进镜像
+.env
+.env.local
+.env.*.bak
+.env.gre-bak
+
+# 运行时数据：首次启动自动从 data/digests.js 播种
+data/store.json
+data/store.json.tmp
+data/store.backup-*.json
+data/store.corrupt-*.json
+data/last30days-out/
+
+# 依赖与噪音（本项目零依赖，但仍防误带）
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.DS_Store
+Thumbs.db
+final.png
