@@ -33,6 +33,12 @@ function cliPort() {
 const PORT = cliPort() || Number(process.env.PORT) || CFG.port || 3000;
 const HOST = process.env.HOST || CFG.host || '0.0.0.0';
 
+/* 站点口径统一用北京时间日期（与 tools/collect-radar.js 的 todayBeijing 一致）。
+ * 直接用 toISOString() 取的是 UTC 日期，北京时间 00:00–08:00 会整体差一天。 */
+function todayStr(at) {
+  return new Date((at || Date.now()) + 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -80,7 +86,7 @@ const api = {};
 /* 站点状态：规则 + 设置 + 期次列表 + 当前轮换 + 运行能力 */
 api['GET /api/state'] = async () => {
   const settings = store.getSettings();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayStr();
   // 有效环境 = 配置文件解析结果 + 用户手动覆盖（settings.env 默认空）
   const envEff = Object.assign({}, config.publicEnv(), settings.env || {});
 
@@ -196,7 +202,7 @@ api['POST /api/engine/run'] = async (_q, body) => {
 /* 刷新同步：一次性跑「雷达 + 三榜 + 案例库」，写入日志，失败如实降级 */
 api['POST /api/sync'] = async (_q, body) => {
   const b = body || {};
-  const date = b.date || new Date().toISOString().slice(0, 10);
+  const date = b.date || todayStr();
   const rot = rules.rotationFor(date);
   const settings = store.getSettings();
   const jobs = [];
@@ -281,6 +287,9 @@ api['POST /api/issue'] = async (_q, body) => {
   const b = body || {};
   if (!b.date) return { ok: false, error: 'date 必填' };
   const rot = rules.rotationFor(b.date);
+  // 已存在的期次直接载入，不再用空对象覆盖（避免误清空人工编排的内容）
+  const existing = store.getIssue(b.date);
+  if (existing) return { ok: true, issue: existing, rotation: rot, existed: true, note: '期次已存在，已直接载入' };
   const issue = {
     date: b.date, rotation: rot.rotation.types.join('+'), status: 'draft',
     syncedAt: new Date().toISOString(), news: [], resources: [],
@@ -288,6 +297,76 @@ api['POST /api/issue'] = async (_q, body) => {
     highlights: [], overview: [], prompts: [], logs: [{ ts: new Date().toISOString(), level: 'info', msg: '期次已创建' }], gaps: [], approach: []
   };
   return { ok: true, issue: store.upsertIssue(issue), rotation: rot };
+};
+
+/* 一键「切到今天」：确保当天期次存在，继承上一期的 9 类资源清单，
+ * 并把云端 last30days 产物（data/radar.json）的动态直接带进来，避免新期次空白。
+ * 已存在的期次原样返回，绝不覆盖人工编辑。 */
+api['POST /api/issue/rollover'] = async (_q, body) => {
+  const date = (body && body.date) || todayStr();
+  const rot = rules.rotationFor(date);
+  const existing = store.getIssue(date);
+  if (existing) {
+    // 自愈：曾先建了空期次再同步，导致资源清单为 0 → 从上一期补齐，不动已有动态
+    if (!(existing.resources || []).length) {
+      const prev = store.listIssues().find(x => x.date !== date);
+      const p = prev ? store.getIssue(prev.date) : null;
+      if (p && (p.resources || []).length) {
+        existing.resources = JSON.parse(JSON.stringify(p.resources));
+        ['highlights', 'overview', 'prompts', 'queries', 'verification',
+         'approach', 'engineFooter', 'subtitle'].forEach(k => {
+          if (existing[k] === undefined && p[k] !== undefined) existing[k] = JSON.parse(JSON.stringify(p[k]));
+        });
+        existing.clonedFrom = p.date;
+        existing.logs = (existing.logs || []).concat([{ ts: new Date().toISOString(), level: 'info',
+          msg: `已从 ${p.date} 补齐 9 类资源清单（${p.resources.length} 条）` }]);
+        store.upsertIssue(existing);
+        return { ok: true, date, created: false, repaired: true, rotation: rot,
+                 issue: store.getIssue(date), repairedFrom: p.date, cloudNewsCount: 0,
+                 note: `已为 ${date} 补齐 ${p.resources.length} 条资源` };
+      }
+    }
+    return { ok: true, date, created: false, issue: existing, rotation: rot,
+             note: '当天期次已存在，直接载入' };
+  }
+  const prev = store.latestIssue();
+  const issue = {
+    date, rotation: rot.rotation.types.join('+'), status: 'draft',
+    syncedAt: new Date().toISOString(), news: [], resources: [],
+    queries: [], verification: [], notices: rules.NOTICES,
+    highlights: [], overview: [], prompts: [], approach: [], gaps: [], logs: []
+  };
+  if (prev) {
+    ['resources', 'highlights', 'overview', 'prompts', 'queries', 'verification',
+     'notices', 'approach', 'engineFooter', 'subtitle'].forEach(k => {
+      if (prev[k] !== undefined) issue[k] = JSON.parse(JSON.stringify(prev[k]));
+    });
+    issue.clonedFrom = prev.date;
+    issue.logs.push({ ts: new Date().toISOString(), level: 'info',
+      msg: `已从 ${prev.date} 继承 9 类资源清单（${(prev.resources || []).length} 条）` });
+  }
+  // 云端引擎产物：GitHub Actions 每天 08:00 / 20:00 生成的 data/radar.json
+  let cloudNews = [];
+  try {
+    const rj = JSON.parse(fs.readFileSync(path.join(CFG.dataDir, 'radar.json'), 'utf8'));
+    if (rj.date === date && Array.isArray(rj.news) && rj.news.length) {
+      cloudNews = rj.news.map(n => Object.assign({}, n, { cloud: true, auto: true }));
+      issue.news = cloudNews;
+      issue.status = 'cloud';
+      issue.cloudEngine = rj.engine || null;
+      issue.syncedAt = rj.generatedAt || issue.syncedAt;
+      issue.logs.push({ ts: new Date().toISOString(), level: 'info',
+        msg: `已载入云端引擎 ${cloudNews.length} 条领域动态（${rj.trigger || 'github-actions'}）` });
+    }
+  } catch (_) { /* 无云端产物时保持空，等「刷新同步」补采 */ }
+  issue.logs.push({ ts: new Date().toISOString(), level: 'info',
+    msg: `期次已创建：${rot.weekday} · ${rot.rotation.label}` });
+  return {
+    ok: true, date, created: true, rotation: rot,
+    issue: store.upsertIssue(issue),
+    clonedFrom: prev ? prev.date : null, cloudNewsCount: cloudNews.length,
+    note: `已创建 ${date}（${rot.weekday} · ${rot.rotation.label}）`
+  };
 };
 api['DELETE /api/issue'] = async (q) => ({ ok: true, ...store.deleteIssue(q.date) });
 api['PATCH /api/settings'] = async (_q, body) => ({ ok: true, settings: store.updateSettings(body || {}) });

@@ -65,7 +65,9 @@
     }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
   function fmtDate(iso) { return iso ? String(iso).replace('T', ' ').slice(0, 19) : '—'; }
-  function shortDate() { return new Date().toISOString().slice(0, 10); }
+  /* 与后端 /api/state、tools/collect-radar.js 保持一致：统一按北京时间取「今天」，
+   * 避免凌晨 0–8 点 UTC 日期比北京晚一天。 */
+  function shortDate() { return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10); }
 
   /* ---------- 启动：探测后端 ---------- */
   function boot() {
@@ -201,15 +203,83 @@
     el.title = title;
   }
 
+  /* ---------- 每日操作指引 ----------
+   * 站点以「期次（一天一档）」为单位；刷新同步只作用于当前打开的期次，
+   * 不会自动切日期。把操作步骤与「切到今天」入口放在最醒目的位置。 */
+  function renderGuide() {
+    var el = $('#dailyGuide');
+    if (!el) return;
+    var today = shortDate();
+    var cur = state.issue ? state.issue.date : today;
+    var onToday = cur === today;
+    var rot = R ? R.rotationFor(today) : (state.stateData ? state.stateData.rotation : null);
+    var label = rot ? rot.rotation.label : '—';
+    var weekday = rot ? rot.weekday : '';
+
+    var flag = onToday
+      ? '<span class="guide-flag ok">✓ 当前就是今天</span>'
+      : '<span class="guide-flag warn">! 正在查看历史归档</span>';
+    var sub = onToday
+      ? '当前期次 <b>' + esc(today) + '</b>（' + esc(weekday) + ' · ' + esc(label) + '）。点「刷新同步」即可把当天的引擎与榜单数据写进这一期。'
+      : '你正在看 <b>' + esc(cur) + '</b> 的归档，不是今天 <b>' + esc(today) + '</b>（' + esc(weekday) + ' · ' + esc(label) + '）。点右侧按钮切到今天，或在下方「归档」里新建 / 载入期次。';
+
+    var cta = '';
+    if (state.online) {
+      cta = '<button class="btn ' + (onToday ? '' : 'primary') + ' guide-cta" id="goToday" type="button">' +
+        (onToday ? '载入今天 ' + esc(today) : '切到今天 ' + esc(today) + ' →') + '</button>';
+    } else {
+      cta = '<span class="guide-static">静态预览：数据由 GitHub Actions 每天 08:00 / 20:00 自动刷新；即时采集请本地运行 npm start</span>';
+    }
+
+    var steps = [
+      ['1', '新建 / 切换当天期次', '点「切到今天」，或在归档区选日期后点「新建期次」'],
+      ['2', '点「刷新同步」', '跑 last30days 引擎 + GitHub 三榜 + 案例库，写入这一期'],
+      ['3', '在下方查看结果', '资源清单 / 领域动态 / 趋势榜 / 案例库可筛选、排序、导出']
+    ];
+
+    el.innerHTML =
+      '<div class="guide-top">' + flag +
+      '<span class="guide-title">每天三步，看当天的</span>' +
+      '<span class="guide-hint">「刷新同步」只刷新当前期次，不会自动改日期</span>' +
+      cta + '</div>' +
+      '<div class="guide-sub">' + sub + '</div>' +
+      '<ol class="guide-steps">' + steps.map(function (s) {
+        return '<li><span class="n">' + s[0] + '</span><div><div class="t">' + esc(s[1]) +
+          '</div><div class="d">' + esc(s[2]) + '</div></div></li>';
+      }).join('') + '</ol>';
+
+    var go = $('#goToday');
+    if (go) go.addEventListener('click', function () {
+      if (!state.online) return;
+      go.disabled = true; go.textContent = '切换中…';
+      rolloverToToday().catch(function (e) { toast('切换失败：' + e.message, 'err'); });
+    });
+  }
+
+  /* 一键切到今天：后端确保当天期次存在（继承上一期资源清单 + 云端引擎动态） */
+  function rolloverToToday() {
+    var today = shortDate();
+    return api('/api/issue/rollover', { method: 'POST', body: { date: today } }).then(function (d) {
+      state.issue = d.issue;
+      return api('/api/state').then(function (s) { state.stateData = s; return d; });
+    }).then(function (d) {
+      renderAll();
+      toast(d.created
+        ? '已切到 ' + today + '：继承 ' + (d.clonedFrom || '无') + ' 资源 + 云端动态 ' + d.cloudNewsCount + ' 条'
+        : '已载入 ' + today + ' 期次');
+      return d;
+    });
+  }
+
   /* ---------- 全局渲染 ---------- */
   function renderAll() {
-    renderHero(); renderStatusBar(); renderFilterbar(); renderResults();
+    renderGuide(); renderHero(); renderStatusBar(); renderFilterbar(); renderResults();
     renderConsole(); renderDict(); renderAudit(); renderNotices(); renderArchive();
     $('#footerDate').textContent = '核验时点 ' + (state.issue ? state.issue.date : shortDate());
   }
 
   function renderHero() {
-    var ru = state.rules || {}, date = state.issue ? state.issue.date : shortDate();
+    var ru = state.rules || {}, date = shortDate();
     var rot = R ? R.rotationFor(date) : (state.stateData ? state.stateData.rotation : null);
     var tags = [
       '<span class="chip accent">今日轮换 <b>' + esc(rot ? rot.rotation.label : '—') + '</b></span>',
@@ -231,8 +301,8 @@
   }
 
   function renderStatusBar() {
-    var i = state.issue || {}, ru = state.rules || {};
-    var rot = R ? R.rotationFor(i.date || shortDate()) : null;
+    var i = state.issue || {}, ru = state.rules || {}, today = shortDate();
+    var rot = R ? R.rotationFor(today) : null;
 
     var cloud = !state.online && state.radar && state.radar.news && state.radar.news.length;
 
@@ -257,7 +327,7 @@
       : i.status === 'snapshot' || i.status === 'seeded' ? '最新快照' : '已同步';
 
     var items = [
-      ['当前期次', esc(i.date || shortDate())],
+      ['当前期次', esc(i.date || today) + (i.date && i.date !== today ? '<span class="cell-tag">历史归档</span>' : '')],
       ['数据状态', esc(statusText)],
       ['结果数量', String((i.resources || []).length + (i.news || []).length) + ' 项'],
       ['当天轮换', esc(cloud && state.radar.rotation ? state.radar.rotation.label : (rot ? rot.rotation.label : i.rotation || '—'))],
@@ -906,7 +976,8 @@
   function renderArchive() {
     var issues = state.online && state.stateData ? state.stateData.issues : (SNAP ? SNAP.issues.map(function (i) { return { date: i.date, rotation: i.rotation, status: 'snapshot', newsCount: i.stats.radar + i.stats.deep, resourceCount: i.stats.resources }; }) : []);
     var p = $('#archivePanel');
-    p.innerHTML = '<div class="archive-tools"><label>新建期次 <input type="date" id="newDate" value="' + esc(shortDate()) + '"></label>' +
+    p.innerHTML = '<div class="archive-lead hint-txt">期次 = 一天的归档，默认打开最新一期。想看今天：选日期 → 新建期次（或直接点顶部「切到今天」）→ 回顶部点「刷新同步」。想回看历史，点「载入」即可。</div>' +
+      '<div class="archive-tools"><label>新建期次 <input type="date" id="newDate" value="' + esc(shortDate()) + '"></label>' +
       '<button class="btn primary" id="newIssue">新建期次</button><span class="hint-txt">新建后按当天轮换表自动带出信息类型</span></div>' +
       '<div class="archive-list">' + issues.map(function (x) {
         return '<div class="archive-item"><span class="date mono">' + esc(x.date) + '</span>' +
@@ -961,14 +1032,20 @@
     $('#syncBtn').addEventListener('click', function () {
       if (!state.online) { toast('刷新同步需后端服务：在仓库根目录执行 node server.js', 'warn'); return; }
       var btn = this; btn.disabled = true; btn.textContent = '同步中…';
-      toast('正在运行雷达层 + GitHub 三榜 + 案例库…');
-      api('/api/sync', { method: 'POST', body: { date: state.issue ? state.issue.date : shortDate() } }).then(function (d) {
+      var today = shortDate();
+      // 当前打开的若不是今天，先自动切到今天再采集，避免「刷完还是昨天」
+      var needRoll = !state.issue || state.issue.date !== today;
+      toast(needRoll ? '先切到今天 ' + today + '，再采集…' : '正在运行雷达层 + GitHub 三榜 + 案例库…');
+      var prep = needRoll ? rolloverToToday() : Promise.resolve();
+      prep.then(function () {
+        return api('/api/sync', { method: 'POST', body: { date: today } });
+      }).then(function (d) {
         state.issue = d.issue;
         return api('/api/logs').then(function (l) { return { logs: l.logs, degraded: !!d.degraded }; });
       }).then(function (r) {
         state.logs = r.logs || []; state.trendData = null; state.casesData = null;
         renderAll(); btn.disabled = false; btn.innerHTML = '刷新同步';
-        toast(r.degraded ? '同步完成（部分降级，已如实记录）' : '同步完成', r.degraded ? 'warn' : '');
+        toast(r.degraded ? '同步完成（部分降级，已如实记录）' : '同步完成 · ' + today, r.degraded ? 'warn' : '');
       }).catch(function (e) { btn.disabled = false; btn.innerHTML = '刷新同步'; toast('同步失败：' + e.message, 'err'); });
     });
 

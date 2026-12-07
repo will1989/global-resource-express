@@ -514,6 +514,39 @@ pre.engine-footer {
 .server-status.off { color: var(--c-gated); border-color: rgba(251,191,36,.3); }
 .server-status.off i { background: var(--c-gated); }
 
+/* ---------- 每日操作指引（醒目引导条） ---------- */
+.daily-guide {
+  position: relative; overflow: hidden; margin-bottom: 16px; padding: 16px 18px 15px;
+  border: 1px solid color-mix(in srgb, var(--c-indigo) 42%, var(--line));
+  border-radius: var(--radius);
+  background: linear-gradient(115deg, var(--grad-soft), transparent 64%), var(--surface);
+  box-shadow: 0 10px 30px rgba(129, 140, 248, .09);
+}
+.daily-guide::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--grad); }
+.guide-top { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+.guide-flag { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.guide-flag.ok { color: var(--c-pass); background: color-mix(in srgb, var(--c-pass) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c-pass) 38%, transparent); }
+.guide-flag.warn { color: var(--c-gated); background: color-mix(in srgb, var(--c-gated) 15%, transparent); border: 1px solid color-mix(in srgb, var(--c-gated) 40%, transparent); }
+.guide-title { font-size: 15.5px; font-weight: 750; letter-spacing: -.2px; }
+.guide-hint { margin-left: auto; font-size: 11.5px; color: var(--text-3); }
+.guide-cta { margin-left: 4px; }
+.guide-sub { margin: 9px 0 13px; font-size: 12.5px; color: var(--text-2); line-height: 1.65; }
+.guide-sub b { color: var(--text); }
+.guide-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.guide-steps li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
+.guide-steps .n { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: var(--grad); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.guide-steps .t { font-size: 12.5px; font-weight: 650; color: var(--text); line-height: 1.45; }
+.guide-steps .d { font-size: 11.5px; color: var(--text-3); line-height: 1.5; margin-top: 1px; }
+.guide-static { font-size: 11.5px; color: var(--text-3); }
+.archive-lead.hint-txt { display: block; margin: 0 0 12px; padding: 9px 12px; font-size: 12px; line-height: 1.6;
+  border-left: 2px solid var(--c-indigo); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.cell-tag { font-family: var(--ff); font-size: 10px; font-weight: 600; color: var(--c-gated); padding: 1px 7px; border-radius: 999px; margin-left: 6px; border: 1px solid color-mix(in srgb, var(--c-gated) 40%, transparent); }
+@media (max-width: 760px) {
+  .guide-steps { grid-template-columns: 1fr; }
+  .guide-hint { margin-left: 0; }
+  .daily-guide { padding: 14px; }
+}
+
 .status-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .status-cell { background: var(--surface); padding: 15px 18px; display: flex; flex-direction: column; gap: 2px; }
 .status-cell .k { font-size: 11px; color: var(--text-3); letter-spacing: .3px; }
