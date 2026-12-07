@@ -97,23 +97,17 @@ jobs:
         # 脚本幂等：没有新日报时不会改动日报文件，只重写三个生成物。
         run: npm run seo
 
-      - name: Post digest to X
-        # 分发不阻塞主流程：凭据未配或发布失败都只告警，不影响采集/部署/SEO。
-        # 需要 4 个 repository secrets：X_CONSUMER_KEY / X_CONSUMER_SECRET /
-        # X_ACCESS_TOKEN / X_ACCESS_TOKEN_SECRET。未配置时脚本自动 dry-run。
+      - name: Generate X draft
+        # 零成本分发：生成当日推文草稿写入 data/tweet-draft.md，由用户手动复制发布。
+        # X API 自 2026-02 取消免费层（带链接 $0.20/帖），不再自动发布。
         continue-on-error: true
-        env:
-          X_CONSUMER_KEY: ${{ secrets.X_CONSUMER_KEY }}
-          X_CONSUMER_SECRET: ${{ secrets.X_CONSUMER_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
-        run: node tools/post-to-x.js
+        run: npm run post:x
 
       - name: Commit if changed
         id: commit
         run: |
-          git add data/live.json data/radar.json digests sitemap.xml robots.txt
-          if git diff --cached --quiet -- data/live.json data/radar.json digests sitemap.xml robots.txt; then
+          git add data/live.json data/radar.json data/tweet-draft.md digests sitemap.xml robots.txt
+          if git diff --cached --quiet -- data/live.json data/radar.json data/tweet-draft.md digests sitemap.xml robots.txt; then
             echo "数据无变化，跳过提交"
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0

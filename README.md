@@ -199,7 +199,7 @@ docker run -d -p 3000:3000 -e PORT=3000 global-resource-express
 │   ├── sync-vendor.js        # 升级内置引擎副本
 │   ├── build_data.py         # 可选：把历史日报 HTML 解析成 digests.js
 │   ├── generate-seo.js       # SEO 后处理：日报注入 OG/JSON-LD + 生成 sitemap/归档页（幂等）
-│   └── post-to-x.js          # 每日分发：生成推文 + OAuth 1.0a 发布（无凭据自动 dry-run）
+│   └── post-to-x.js          # 每日推文草稿：写入 data/tweet-draft.md 供手动发布（零成本）
 ├── digests/                  # 每期日报独立 HTML + index.html 归档索引页
 ├── Dockerfile                # Node 22 + Python 3.12 + 内置引擎的完整镜像
 ├── docker-compose.yml        # 一键起在线服务
@@ -296,24 +296,18 @@ SITE_BASE=https://your-domain.com npm run seo
 
 `tools/post-to-x.js` 从 `data/radar.json` + `data/live.json` 生成一条当日亮点推文（最热动态 + GitHub 日榜 + 条数统计 + 日报归档链接），控制在 280 字符内。
 
-**未配置凭据时自动 dry-run**——只打印文案、不发布，所以本地可以直接跑：
+**默认零成本方案：生成草稿，手动发布。** 每次采集后脚本把推文写入 `data/tweet-draft.md` 并提交，打开 [X 发布页](https://x.com/compose/post) 复制粘贴即可。自动化省掉的是"今天发什么、怎么组织数据"的脑力活，发布只花几秒。
 
 ```bash
-npm run post:x:dry
+npm run post:x       # 生成 data/tweet-draft.md
+npm run post:x:dry   # 只打印到 stdout，不写文件
 ```
 
-真实发布需要在仓库 Settings → Secrets and variables → Actions 配置 4 个 secret：
+草稿路径：`https://will1989.github.io/global-resource-express/data/tweet-draft.md`。该文件每次采集覆盖为当天最新，不需要 API、不需要凭据、不花钱。
 
-| Secret | 来源 |
-|---|---|
-| `X_CONSUMER_KEY` | X Developer Console → 你的 App → API Key |
-| `X_CONSUMER_SECRET` | 同上 → API Key Secret |
-| `X_ACCESS_TOKEN` | 同上 → Authentication Tokens → Access Token |
-| `X_ACCESS_TOKEN_SECRET` | 同上 → Access Token Secret |
+**为什么不再自动发布**：X API 自 2026-02 起取消免费层，改为按量计费——发帖 $0.015/条，**带链接 $0.20/条**（本项目的推文都带日报链接）。新创建的 App 也不再提供 OAuth 1.0a 凭据。因此脚本默认走草稿模式；旧版 OAuth 1.0a 发布逻辑仅保留在 `--publish` 分支下，供历史 App 使用，新项目无需配置。
 
-配好后 `collect.yml` 每次采集会自动发一条；**该步骤 `continue-on-error`，发布失败不影响采集、SEO 生成与 Pages 部署**。想关闭自动发布，删掉 4 个 secret 即可（脚本回到 dry-run）。
-
-> X API 的免费/计费政策变动频繁（2026 年从 write-only 免费层调整为按量计费，官方曾列 Free 层 500 帖/月）。以你自己的 Developer Console 实际显示的额度为准；按 08:00/20:00 每天两条的频率，量级很小。
+分发步骤在 `collect.yml` 里是 `continue-on-error`，不影响采集、SEO 生成与 Pages 部署。
 
 ---
 
