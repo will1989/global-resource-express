@@ -27,7 +27,9 @@
     "collect:radar": "node tools/collect-radar.js",
     "collect:radar:quick": "node tools/collect-radar.js --no-rotation",
     "sync:vendor": "node tools/sync-vendor.js",
-    "seo": "node tools/generate-seo.js"
+    "seo": "node tools/generate-seo.js",
+    "post:x": "node tools/post-to-x.js",
+    "post:x:dry": "node tools/post-to-x.js --dry-run"
   },
   "dependencies": {},
   "devDependencies": {}
