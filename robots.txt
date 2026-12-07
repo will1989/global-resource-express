@@ -1,0 +1,5 @@
+# 全球资源速递 · 允许全部抓取，方便搜索引擎收录每日归档
+User-agent: *
+Allow: /
+
+Sitemap: https://will1989.github.io/global-resource-express/sitemap.xml

@@ -10,7 +10,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-    # collect.yml 的数据提交会自带一次部署，这里跳过，避免同一次数据更新部署两遍
+    # collect.yml 的「纯数据」提交会自带一次部署，这里跳过，避免同一次数据更新部署两遍。
+    # 注意：digests/ 与 sitemap.xml 不在此列——新增日报属于「内容变更」，必须触发部署，
+    # 否则新一期日报的独立页面和索引不会出现在 Pages 上。
     paths-ignore:
       - 'data/live.json'
       - 'data/radar.json'

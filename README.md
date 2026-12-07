@@ -171,7 +171,9 @@ docker run -d -p 3000:3000 -e PORT=3000 global-resource-express
 ## 目录结构
 
 ```
-├── index.html                # 单页入口
+├── index.html                # 单页入口（含 OG / canonical / WebSite JSON-LD）
+├── sitemap.xml               # SEO：站点地图，列出每期日报的独立 URL
+├── robots.txt                # SEO：允许抓取并指向 sitemap
 ├── server.js                 # 零依赖 HTTP 服务：静态托管 + API
 ├── lib/
 │   ├── config.js             # 配置解析（环境变量 > .env > 默认）
@@ -195,14 +197,16 @@ docker run -d -p 3000:3000 -e PORT=3000 global-resource-express
 │   ├── collect-static.js     # 三榜 + 案例库采集 → live.json
 │   ├── collect-radar.js      # 云端 last30days 引擎 → radar.json
 │   ├── sync-vendor.js        # 升级内置引擎副本
-│   └── build_data.py         # 可选：把历史日报 HTML 解析成 digests.js
+│   ├── build_data.py         # 可选：把历史日报 HTML 解析成 digests.js
+│   └── generate-seo.js       # SEO 后处理：日报注入 OG/JSON-LD + 生成 sitemap/归档页（幂等）
+├── digests/                  # 每期日报独立 HTML + index.html 归档索引页
 ├── Dockerfile                # Node 22 + Python 3.12 + 内置引擎的完整镜像
 ├── docker-compose.yml        # 一键起在线服务
 ├── .dockerignore
 ├── .gitattributes            # 锁定 LF，避免 Windows CRLF 破坏 Linux 上的 Python
 └── .github/workflows/
     ├── deploy.yml            # push 即部署 Pages（忽略纯数据提交）
-    ├── collect.yml           # 定时采集 + 云端引擎 + 提交 + 部署
+    ├── collect.yml           # 定时采集 + 云端引擎 + SEO 生成 + 提交 + 部署
     └── docker.yml            # 云端真实构建镜像并冒烟测试引擎
 ```
 
@@ -262,6 +266,28 @@ docker run -d -p 3000:3000 -e PORT=3000 global-resource-express
 - **7 天去重**：URL 标准化 + 名称匹配 + 历史期次窗口
 - **合规闸门**：盗版 / 破解 / 账号共享 / 付费墙绕过 / 网络访问规避一律拒绝；投资、医疗、法律、财税只作灵感参考
 - **两个技能的强制提示原文**完整保留在 `NOTICES`，页面底部展示
+
+---
+
+## 搜索引擎收录（SEO）
+
+每期日报在 `digests/` 下都是**独立 HTML 页面**，有独立 URL、`<title>`、OG 卡片与 JSON-LD 结构化数据，可被搜索引擎单独收录；`digests/index.html` 是归档索引页，`sitemap.xml` 列出全部页面，`robots.txt` 指向它。
+
+新增一期只需两步：把 `全球资源速递-YYYY-MM-DD.html` 放进 `digests/`，然后：
+
+```bash
+npm run seo
+```
+
+该命令会：给每期日报注入 OG / canonical / `Article` + `BreadcrumbList` JSON-LD 与上下期导航、重建归档索引页与 sitemap。脚本**幂等**——重复运行不会重复注入（用 `<!-- GRE:SEO:BEGIN/END -->` 标记包裹），也不会改动日报正文（只动 `<head>` 与顶部导航，`build_data.py` 的解析不受影响）。`collect.yml` 每次采集后已自动执行这一步。
+
+自有域名时设 `SITE_BASE` 覆盖 sitemap 与 canonical 的基址：
+
+```bash
+SITE_BASE=https://your-domain.com npm run seo
+```
+
+让搜索引擎更快发现：把 `https://will1989.github.io/global-resource-express/sitemap.xml` 提交到 Google Search Console 与 Bing Webmaster Tools（一次性手动操作，见交付说明）。
 
 ---
 
