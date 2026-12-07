@@ -39,11 +39,10 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        # 刻意停在 v3：upload-pages-artifact v4+ 内部改用 upload-artifact@v7，
-        # 产出的 artifact deploy-pages 查不到（"Found 0 artifact(s)"），部署直接失败。
-        # 实测 upload@v3 + deploy-pages@v5 可用，所以只升 deploy 这一侧，
-        # 代价是 upload-artifact@v4 会留一条 Node 20 弃用提示（仅提示，不影响部署）。
-        uses: actions/upload-pages-artifact@v3
+        # 与 deploy-pages@v5 配对必须用 upload-pages-artifact@v5。
+        # 旧注释说「停在 v3」已失效：2026-12-07 起 v3 产物不被 deploy@v5 识别，
+        # 部署报 "Found 0 artifact(s)"。两侧同步升级后恢复正常。
+        uses: actions/upload-pages-artifact@v5
         with:
           path: .
 
