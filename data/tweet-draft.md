@@ -1,18 +1,18 @@
-# X 推文草稿 · 2026-12-08
+# X 推文草稿 · 2026-12-09
 
 > 打开 [X 发布页](https://x.com/compose/post)，复制下方文案粘贴发送即可。零成本，无需 API。
 
 ```text
-全球资源速递 · 2026-12-08 · 周二「person」
+全球资源速递 · 2026-12-09 · 周三「comparison + recommendations」
 
-最热：NSA advises（comments 1,297, points 2,780）
-日榜：Niko1221/Strata — Big AI models on any consumer hardware: one-c…
+最热：Ten HN（comments 234, points 1,381）
+日榜：RinDig/icm-architect — Agent skill: design any process, idea, or pro…
 
-雷达 9 · 轮换 1/1 · 三榜 3/3
+雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：243 / 280
+字符数：264 / 280
 
 ---
 
