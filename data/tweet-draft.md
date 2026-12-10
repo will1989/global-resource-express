@@ -6,13 +6,13 @@
 全球资源速递 · 2026-12-10 · 周四「learning」
 
 最热：Nvidia Reinstates Jensen Huang as…（comments 3,842, points 4,586）
-日榜：magnitudedev/magnitude — Open source inference engine that spreads mod…
+日榜：hindsightai/hindsight — Hindsight: Agent Memory That Learns
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：276 / 280
+字符数：264 / 280
 
 ---
 
