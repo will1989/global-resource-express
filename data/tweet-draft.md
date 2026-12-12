@@ -5,14 +5,14 @@
 ```text
 全球资源速递 · 2026-12-12 · 周六「travel」
 
-最热：GitHub Sponsors 1k 1k（comments 885, points 3,088）
-日榜：langbot-app/LangBot — AI agents that work in your chats - 让 AI 在对话里…
+最热：GitHub Sponsors 1k 1k（comments 887, points 3,094）
+日榜：twobirdsfly/Hentai-Park — 跨平台成人内容聚合客户端：图集、视频、音声、小说与游戏资源，支持聚合搜索、排行榜、阅读播放…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：256 / 280
+字符数：260 / 280
 
 ---
 
