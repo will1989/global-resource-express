@@ -5,7 +5,7 @@
 ```text
 全球资源速递 · 2026-12-13 · 周日「trending（三步协议）」
 
-最热：GitHub Sponsors 1k 1k（comments 890, points 3,101）
+最热：GitHub Sponsors 1k 1k（comments 890, points 3,103）
 日榜：twobirdsfly/Hentai-Park — 跨平台成人内容聚合客户端：图集、视频、音声、小说与游戏资源，支持聚合搜索、排行榜、阅读播放…
 
 雷达 10 · 轮换 0/0 · 三榜 3/3
