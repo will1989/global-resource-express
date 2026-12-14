@@ -5,7 +5,7 @@
 ```text
 全球资源速递 · 2026-12-14 · 周一「company + hiring」
 
-最热：GitHub Sponsors 1k 1k（comments 893, points 3,109）
+最热：GitHub Sponsors 1k 1k（comments 893, points 3,111）
 日榜：twobirdsfly/Hentai-Park — 跨平台成人内容聚合客户端：图集、视频、音声、小说与游戏资源，支持聚合搜索、排行榜、阅读播放…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
