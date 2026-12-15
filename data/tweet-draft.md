@@ -1,18 +1,18 @@
-# X 推文草稿 · 2026-12-14
+# X 推文草稿 · 2026-12-15
 
 > 打开 [X 发布页](https://x.com/compose/post)，复制下方文案粘贴发送即可。零成本，无需 API。
 
 ```text
-全球资源速递 · 2026-12-14 · 周一「company + hiring」
+全球资源速递 · 2026-12-15 · 周二「person」
 
-最热：GitHub Sponsors 1k 1k（comments 893, points 3,111）
+最热：DeepSeek-v4.1-Flash-1214（comments 903, points 2,143）
 日榜：twobirdsfly/Hentai-Park — 跨平台成人内容聚合客户端：图集、视频、音声、小说与游戏资源，支持聚合搜索、排行榜、阅读播放…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：270 / 280
+字符数：263 / 280
 
 ---
 
