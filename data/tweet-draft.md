@@ -5,14 +5,14 @@
 ```text
 全球资源速递 · 2026-12-17 · 周四「learning」
 
-最热：Researcher releases iOS Apple（comments 1,236, points 2,463）
+最热：Anna Archive（comments 638, points 2,614）
 日榜：BitterSecurity/Decepticon — Autonomous Hacking Agent for Red Team
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：265 / 280
+字符数：246 / 280
 
 ---
 
