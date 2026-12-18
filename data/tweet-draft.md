@@ -5,14 +5,14 @@
 ```text
 全球资源速递 · 2026-12-18 · 周五「geopolitics + breaking」
 
-最热：Anna Archive（comments 989, points 3,741）
+最热：Anna Archive（comments 1,081, points 3,868）
 日榜：BitterSecurity/Decepticon — Autonomous Hacking Agent for Red Team
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：260 / 280
+字符数：262 / 280
 
 ---
 
