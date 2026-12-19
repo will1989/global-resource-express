@@ -5,7 +5,7 @@
 ```text
 全球资源速递 · 2026-12-19 · 周六「travel」
 
-最热：Anna Archive（comments 1,099, points 3,947）
+最热：Anna Archive（comments 1,089, points 3,979）
 日榜：mattpocock/skills — Skills for Real Engineers. Straight from my .…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
