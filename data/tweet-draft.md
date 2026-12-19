@@ -1,18 +1,18 @@
-# X 推文草稿 · 2026-12-19
+# X 推文草稿 · 2026-12-20
 
 > 打开 [X 发布页](https://x.com/compose/post)，复制下方文案粘贴发送即可。零成本，无需 API。
 
 ```text
-全球资源速递 · 2026-12-19 · 周六「travel」
+全球资源速递 · 2026-12-20 · 周日「trending（三步协议）」
 
-最热：Anna Archive（comments 1,089, points 3,979）
-日榜：mattpocock/skills — Skills for Real Engineers. Straight from my .…
+最热：Anna Archive（comments 1,098, points 3,995）
+日榜：Leonxlnx/cinetic — Cinematic launch films and motion design from…
 
-雷达 10 · 轮换 1/1 · 三榜 3/3
+雷达 10 · 轮换 0/0 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：247 / 280
+字符数：254 / 280
 
 ---
 
