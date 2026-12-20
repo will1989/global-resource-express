@@ -5,7 +5,7 @@
 ```text
 全球资源速递 · 2026-12-20 · 周日「trending（三步协议）」
 
-最热：Anna Archive（comments 1,098, points 3,995）
+最热：Anna Archive（comments 1,100, points 4,011）
 日榜：Leonxlnx/cinetic — Cinematic launch films and motion design from…
 
 雷达 10 · 轮换 0/0 · 三榜 3/3
