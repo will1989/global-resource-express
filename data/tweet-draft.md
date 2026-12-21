@@ -1,18 +1,18 @@
-# X 推文草稿 · 2026-12-21
+# X 推文草稿 · 2026-12-22
 
 > 打开 [X 发布页](https://x.com/compose/post)，复制下方文案粘贴发送即可。零成本，无需 API。
 
 ```text
-全球资源速递 · 2026-12-21 · 周一「company + hiring」
+全球资源速递 · 2026-12-22 · 周二「person」
 
-最热：Anthropic（comments 941, points 2,872）
+最热：Anthropic（comments 961, points 2,923）
 日榜：Leonxlnx/cinetic — Cinematic launch films and motion design from…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：251 / 280
+字符数：241 / 280
 
 ---
 
