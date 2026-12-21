@@ -5,7 +5,7 @@
 ```text
 全球资源速递 · 2026-12-21 · 周一「company + hiring」
 
-最热：Anthropic（comments 893, points 2,741）
+最热：Anthropic（comments 941, points 2,872）
 日榜：Leonxlnx/cinetic — Cinematic launch films and motion design from…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
