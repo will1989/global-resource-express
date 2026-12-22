@@ -5,7 +5,7 @@
 ```text
 全球资源速递 · 2026-12-22 · 周二「person」
 
-最热：Anthropic（comments 961, points 2,923）
+最热：Anthropic（comments 962, points 2,932）
 日榜：Leonxlnx/cinetic — Cinematic launch films and motion design from…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
