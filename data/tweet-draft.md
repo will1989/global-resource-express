@@ -1,18 +1,18 @@
-# X 推文草稿 · 2026-12-23
+# X 推文草稿 · 2026-12-24
 
 > 打开 [X 发布页](https://x.com/compose/post)，复制下方文案粘贴发送即可。零成本，无需 API。
 
 ```text
-全球资源速递 · 2026-12-23 · 周三「comparison + recommendations」
+全球资源速递 · 2026-12-24 · 周四「learning」
 
-最热：I can't give you that tokenizer（comments 782, points 2,836）
+最热：I can't give you that tokenizer（comments 798, points 2,880）
 日榜：NVIDIA/NOCA — NVIDIA Open Computer Agent (NOCA): a computer…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：280 / 280
+字符数：260 / 280
 
 ---
 
