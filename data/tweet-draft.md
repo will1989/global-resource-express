@@ -1,18 +1,18 @@
-# X 推文草稿 · 2026-12-24
+# X 推文草稿 · 2026-12-25
 
 > 打开 [X 发布页](https://x.com/compose/post)，复制下方文案粘贴发送即可。零成本，无需 API。
 
 ```text
-全球资源速递 · 2026-12-24 · 周四「learning」
+全球资源速递 · 2026-12-25 · 周五「geopolitics + breaking」
 
-最热：I can't give you that tokenizer（comments 801, points 2,897）
-日榜：NVIDIA/NOCA — NVIDIA Open Computer Agent (NOCA): a computer…
+最热：I can't give you that tokenizer（comments 805, points 2,902）
+日榜：stablyai/orca — Orca lets you run a fleet of bots with your o…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：260 / 280
+字符数：276 / 280
 
 ---
 
