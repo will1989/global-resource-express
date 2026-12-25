@@ -5,7 +5,7 @@
 ```text
 全球资源速递 · 2026-12-25 · 周五「geopolitics + breaking」
 
-最热：I can't give you that tokenizer（comments 805, points 2,902）
+最热：I can't give you that tokenizer（comments 812, points 2,906）
 日榜：stablyai/orca — Orca lets you run a fleet of bots with your o…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
