@@ -1,18 +1,18 @@
-# X 推文草稿 · 2026-12-25
+# X 推文草稿 · 2026-12-26
 
 > 打开 [X 发布页](https://x.com/compose/post)，复制下方文案粘贴发送即可。零成本，无需 API。
 
 ```text
-全球资源速递 · 2026-12-25 · 周五「geopolitics + breaking」
+全球资源速递 · 2026-12-26 · 周六「travel」
 
-最热：I can't give you that tokenizer（comments 812, points 2,906）
-日榜：stablyai/orca — Orca lets you run a fleet of bots with your o…
+最热：Opus SFT（comments 386, points 1,293）
+日榜：ccch1mneyyy/dsh-Go — dsh-go — DeepSeek Harness Claude Code Codex A…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：276 / 280
+字符数：242 / 280
 
 ---
 
