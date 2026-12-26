@@ -5,14 +5,14 @@
 ```text
 全球资源速递 · 2026-12-26 · 周六「travel」
 
-最热：Opus SFT（comments 386, points 1,293）
+最热：I can't give you that tokenizer（comments 814, points 2,917）
 日榜：ccch1mneyyy/dsh-Go — dsh-go — DeepSeek Harness Claude Code Codex A…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：242 / 280
+字符数：265 / 280
 
 ---
 
