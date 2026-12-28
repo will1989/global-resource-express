@@ -1,18 +1,18 @@
-# X 推文草稿 · 2026-12-27
+# X 推文草稿 · 2026-12-29
 
 > 打开 [X 发布页](https://x.com/compose/post)，复制下方文案粘贴发送即可。零成本，无需 API。
 
 ```text
-全球资源速递 · 2026-12-27 · 周日「trending（三步协议）」
+全球资源速递 · 2026-12-29 · 周二「person」
 
-最热：I can't give you that tokenizer（comments 814, points 2,921）
-日榜：RxinnotRstar/Rxinns-video-m… — 收录某些奇怪的视频。
+最热：Anthropic Claude Desktop（comments 724, points 2,704）
+日榜：Panniantong/Agent-Reach — Give your AI agent eyes to see the entire int…
 
-雷达 10 · 轮换 0/0 · 三榜 3/3
+雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：247 / 280
+字符数：263 / 280
 
 ---
 
