@@ -5,7 +5,7 @@
 ```text
 全球资源速递 · 2026-12-29 · 周二「person」
 
-最热：Anthropic Claude Desktop（comments 724, points 2,704）
+最热：Anthropic Claude Desktop（comments 783, points 2,974）
 日榜：Panniantong/Agent-Reach — Give your AI agent eyes to see the entire int…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
