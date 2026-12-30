@@ -5,7 +5,7 @@
 ```text
 全球资源速递 · 2026-12-30 · 周三「comparison + recommendations」
 
-最热：Anthropic Claude Desktop（comments 807, points 3,056）
+最热：Anthropic Claude Desktop（comments 810, points 3,073）
 日榜：BitterSecurity/Decepticon — Autonomous Hacking Agent for Red Team
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
