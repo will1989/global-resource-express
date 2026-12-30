@@ -1,18 +1,18 @@
-# X 推文草稿 · 2026-12-30
+# X 推文草稿 · 2026-12-31
 
 > 打开 [X 发布页](https://x.com/compose/post)，复制下方文案粘贴发送即可。零成本，无需 API。
 
 ```text
-全球资源速递 · 2026-12-30 · 周三「comparison + recommendations」
+全球资源速递 · 2026-12-31 · 周四「learning」
 
-最热：Anthropic Claude Desktop（comments 810, points 3,073）
-日榜：BitterSecurity/Decepticon — Autonomous Hacking Agent for Red Team
+最热：Anthropic Claude Desktop（comments 811, points 3,083）
+日榜：cursor/plugins — Cursor plugin specification and official plug…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：278 / 280
+字符数：256 / 280
 
 ---
 
