@@ -5,7 +5,7 @@
 ```text
 全球资源速递 · 2026-12-31 · 周四「learning」
 
-最热：Anthropic Claude Desktop（comments 811, points 3,083）
+最热：Anthropic Claude Desktop（comments 813, points 3,087）
 日榜：cursor/plugins — Cursor plugin specification and official plug…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
