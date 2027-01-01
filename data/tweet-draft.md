@@ -1,18 +1,18 @@
-# X 推文草稿 · 2026-12-31
+# X 推文草稿 · 2027-01-02
 
 > 打开 [X 发布页](https://x.com/compose/post)，复制下方文案粘贴发送即可。零成本，无需 API。
 
 ```text
-全球资源速递 · 2026-12-31 · 周四「learning」
+全球资源速递 · 2027-01-02 · 周六「travel」
 
-最热：Anthropic Claude Desktop（comments 813, points 3,087）
-日榜：cursor/plugins — Cursor plugin specification and official plug…
+最热：Anthropic Claude Desktop（comments 814, points 3,101）
+日榜：physicsdolphin/nv-uefi-unlo… — UEFI pre-driver NVIDIA GPU unlocker ( SS+reba…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
 https://will1989.github.io/global-resource-express/digests/?from=x #AI工程
 ```
 
-字符数：256 / 280
+字符数：268 / 280
 
 ---
 
