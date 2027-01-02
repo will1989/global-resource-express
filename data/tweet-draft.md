@@ -5,7 +5,7 @@
 ```text
 全球资源速递 · 2027-01-02 · 周六「travel」
 
-最热：Anthropic Claude Desktop（comments 814, points 3,101）
+最热：Anthropic Claude Desktop（comments 814, points 3,103）
 日榜：physicsdolphin/nv-uefi-unlo… — UEFI pre-driver NVIDIA GPU unlocker ( SS+reba…
 
 雷达 10 · 轮换 1/1 · 三榜 3/3
